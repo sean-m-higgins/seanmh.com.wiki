@@ -12,17 +12,17 @@
 
 **Domain registrar:** Squarespace (nameservers pointed to Cloudflare)
 
-**Previous hosting:** Vercel (decommissioned after Cloudflare migration)
+**Previous hosting:** Vercel (decommissioned — custom domain removed, DNS records cleaned up)
 
 ## DNS
 
 Nameservers are set in Squarespace to point to Cloudflare. All DNS records are managed in Cloudflare:
 
 - `A @ 192.0.2.1` (proxied) — placeholder so the Worker can intercept traffic
-- `AAAA @ 100::` (proxied) — same purpose
+- `A www 192.0.2.1` (proxied) — same, for www subdomain
 - MX records managed by Cloudflare Email Routing
 
-The actual A/AAAA IPs are never reached — the Worker intercepts all requests at the edge. A proxied DNS record must exist for Cloudflare to route traffic through its network.
+The actual A IPs are never reached — the Worker intercepts all requests at the edge. A proxied DNS record must exist for Cloudflare to route traffic through its network.
 
 ## Request Flow
 

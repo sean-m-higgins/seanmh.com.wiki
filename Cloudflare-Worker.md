@@ -4,7 +4,7 @@ The Worker sits at the edge and routes every request to `seanmh.com` to one of t
 
 **Source:** `worker.js` on the `main` branch
 
-**Route:** `seanmh.com/*`
+**Routes:** `seanmh.com/*`, `www.seanmh.com/*`
 
 ## Behavior
 
@@ -35,10 +35,14 @@ To favor a version, adjust the weights (e.g. `50/25/25`). Weights are relative, 
 
 Every response includes `X-Portfolio-Version: <name>` for debugging. Check it in browser DevTools → Network → Response Headers.
 
+## Deployment
+
+The Worker was created via the Cloudflare Dashboard using the "Hello World" starter (not connected to Git). It is **not auto-deployed** from the repo.
+
 ## Updating the Worker
 
 1. Edit `worker.js` on `main`, commit, push
-2. Copy the updated code into Cloudflare Dashboard → Workers → Edit Code
+2. Copy the updated code into Cloudflare Dashboard → Workers → `seanmhdotcom` → Edit Code
 3. Save and Deploy
 
-Note: The Worker is not auto-deployed from Git. The source in the repo is the canonical copy, but it must be manually pasted into the Cloudflare dashboard after changes.
+The source in the repo is the canonical copy, but it must be manually pasted into the Cloudflare dashboard after changes.

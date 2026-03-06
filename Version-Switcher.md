@@ -17,9 +17,10 @@ A floating pill in the bottom-left corner showing three links: **Scroll**, **Car
 ## How It Works
 
 1. Clicking a non-current version navigates to `/?v=<name>` (e.g. `/?v=b-card`)
-2. The Cloudflare Worker intercepts this request
-3. Worker proxies to the requested version's origin
-4. Worker sets a new `pv` cookie so subsequent requests stay on that version
+2. The link has `data-astro-reload` to force a full page reload (bypasses Astro ViewTransitions client-side routing, which would otherwise prevent the switch from working since each version is a completely different site)
+3. The Cloudflare Worker intercepts this request
+4. Worker proxies to the requested version's origin
+5. Worker sets a new `pv` cookie so subsequent requests stay on that version
 
 ## Meta Tag
 

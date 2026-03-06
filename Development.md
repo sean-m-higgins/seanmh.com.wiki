@@ -4,8 +4,10 @@
 
 - **Framework:** Astro 5.x (static output)
 - **Styling:** Tailwind CSS 4.x (via Vite plugin)
-- **Integrations:** @astrojs/react, @astrojs/sitemap
+- **Integrations:** @astrojs/react, @astrojs/sitemap, @astrojs/cloudflare
 - **Fonts:** Inter, JetBrains Mono (Google Fonts)
+
+> **Note:** The `@astrojs/cloudflare` adapter is installed on each version branch. Cloudflare Pages uses it during builds. The main-branch Worker (the routing proxy) is separate and does not use this adapter.
 
 ## Local Setup
 
