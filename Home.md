@@ -19,3 +19,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Cloudflare Pages]] — Pages project setup and auto-deploy config
 - [[Version Switcher]] — The in-page UI for switching between versions
 - [[Development]] — Local dev setup, tech stack, adding new versions
+- [[Pretext Terminal]] — Pretext.js-driven line-by-line output reveal on `version/c-terminal`
