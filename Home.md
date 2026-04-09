@@ -20,3 +20,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Version Switcher]] — The in-page UI for switching between versions
 - [[Development]] — Local dev setup, tech stack, adding new versions
 - [[Pretext Terminal]] — Pretext.js-driven line-by-line output reveal on `version/c-terminal`
+- [[Terminal Window Controls]] — Functional close / minimize / maximize buttons on `version/c-terminal`
