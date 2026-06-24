@@ -41,4 +41,26 @@ Each branch has its own layouts, components, pages, and styles. The `main` and `
 
 ## Testing Version Switching Locally
 
-The version switcher links (`/?v=b-card`) only work through the Cloudflare Worker in production. Locally, you can only run one version at a time. To test the switcher behavior, deploy to Cloudflare Pages and test via the `.pages.dev` URLs or `seanmh.com`.
+`scripts/dev-proxy.mjs` is a local stand-in for the Cloudflare Worker. It serves all three version builds from **one origin** (so cross-document view transitions, which require same-origin navigation, work locally) and mirrors the Worker's routing: `?v=` override → `pv` cookie → weighted random assignment.
+
+1. Build and preview each version worktree on its own port:
+
+   ```bash
+   # in each version's checkout/worktree
+   a-scroll:   npm run preview -- --port 4321
+   b-card:     npm run preview -- --port 4322
+   c-terminal: npm run preview -- --port 4323
+   ```
+
+2. Start the proxy (Node 18+ required — it uses the built-in `fetch`; the repo pins Node 20 via `.nvmrc`):
+
+   ```bash
+   node scripts/dev-proxy.mjs        # serves http://localhost:8787
+   PORT=9000 node scripts/dev-proxy.mjs   # override the port
+   ```
+
+3. Open `http://localhost:8787` in Chrome/Edge and use the switcher.
+
+The proxy mirrors the production Worker's behavior — weighted selection, cookie refresh only on document navigations or a forced `?v=`, `Location` rewriting, body forwarding, and a 502 when an upstream preview isn't running. The one deliberate difference: the dev `pv` cookie omits the `Secure` flag because the proxy is served over plain HTTP.
+
+To test against the real edge instead, deploy to Cloudflare Pages and use the `.pages.dev` URLs or `seanmh.com`.

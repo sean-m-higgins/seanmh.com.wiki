@@ -22,6 +22,8 @@ A floating pill in the bottom-left corner showing three links: **Scroll**, **Car
 4. Worker proxies to the requested version's origin
 5. Worker sets a new `pv` cookie so subsequent requests stay on that version
 
+To exercise this flow locally (all versions on one origin), use the dev proxy — see [Development → Testing Version Switching Locally](Development#testing-version-switching-locally).
+
 ## Meta Tag
 
 Each version's layout includes a meta tag identifying the version:
