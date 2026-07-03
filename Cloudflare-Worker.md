@@ -73,6 +73,8 @@ Current guardrails in `worker.js`:
 - Rate limit: `10` requests per IP per hour.
 - System prompt scopes answers to Sean and instructs the model not to invent facts beyond the provided context.
 
+> ⚠️ **Pending redesign (not yet in `worker.js`):** the intended posture is **secret-gated** rather than public, on **Claude Sonnet 5**. A reference implementation now exists on `version/c-terminal` as an Astro route (`src/pages/api/ask.ts`): it verifies a shared `ASK_SECRET` (constant-time) before calling the model, caps question/context/`max_tokens`, and passes the SSE stream straight through. **That route is shadowed at `seanmh.com`** because this front worker owns `/api/*` — so until the secret gate + Sonnet 5 are ported into `worker.js` here, the live endpoint remains public Haiku. When porting, add an `ASK_SECRET` Worker secret and switch `ASK_MODEL` to `claude-sonnet-5`; the client already sends `{ question, context, secret }` and handles `401` by re-prompting.
+
 ## Caching
 
 Document responses are returned with `Cache-Control: private, no-store` so a per-visitor version assignment is never cached and served to a different visitor. API responses are also `no-store`.

@@ -6,7 +6,8 @@
 
 | File | Role |
 |---|---|
-| `src/pages/index.astro` | Boot sequence, embedded terminal data payload, command registry, prompt behavior, local `ask` fallback, `/api/ask` streaming client |
+| `src/pages/index.astro` | Boot sequence, embedded terminal data payload, command registry, prompt behavior, secret-gated `ask` flow, local `ask` fallback, `/api/ask` streaming client |
+| `src/pages/api/ask.ts` | On-demand Astro/Cloudflare route: secret-gated Claude Sonnet 5 call, streams the Anthropic SSE response back. **Note:** shadowed by the front `worker.js` at `seanmh.com` — see [[Cloudflare Worker]]. |
 | `src/components/TerminalBlock.astro` | Reusable boot-sequence command/output block |
 | `src/content/projects.ts` | Shared project metadata used by `ls projects`, `cat projects/<id>`, `open <project>`, `cat resume.md`, and `ask` context |
 | `src/content/experience.ts` | Work/education source of truth |
@@ -26,7 +27,7 @@ The prompt is a real form/input instead of `contenteditable`, which keeps mobile
 
 | Command | Behavior |
 |---|---|
-| `help` | Lists supported commands and hints at the planned hidden bridge command for the next phase. |
+| `help` | Lists supported commands and notes that `ask` is private (secret-gated). |
 | `ls` | Shows top-level pseudo-files/directories. |
 | `ls projects/` | Lists project IDs from `src/content/projects.ts`. |
 | `ls experience/` | Lists work-entry IDs derived from `src/content/experience.ts`. |
@@ -41,8 +42,8 @@ The prompt is a real form/input instead of `contenteditable`, which keeps mobile
 | `open github` / `open linkedin` / `open email` | Opens the configured contact target. |
 | `git log` | Prints the generated commit history from `src/content/git-log.ts`. |
 | `switch <a-scroll\|b-card\|c-terminal>` | Navigates to `/?v=<version>` so the Worker routes to that version and Phase 1 transitions can run. Aliases: `scroll`, `card`, `terminal`. |
-| `ask <question>` | Calls `/api/ask` for a streamed, grounded answer, then falls back to a local content search if the API is unavailable. |
-| `clear` | Clears live command output. |
+| `ask <question>` | Prompts for a shared access secret (masked, held per-tab), then calls `/api/ask` for a streamed, grounded answer; falls back to a local content search if the API is unavailable. |
+| `clear` | Clears the entire terminal screen — live command output **and** the static boot blocks. |
 | `whoami`, `contact`, `pwd`, `date`, `history` | Utility commands. |
 
 Unknown commands get a friendly `command not found` message and point users back to `help`.
@@ -64,17 +65,25 @@ Unknown commands get a friendly `command not found` message and point users back
 
 ## `ask <question>` Flow
 
-The terminal tries the real API first:
+`ask` is gated behind a shared secret so the paid AI endpoint is not open to the public.
 
-1. Client builds a grounding context from the same site/experience/project/git-log content used by other commands.
-2. Client `POST`s `{ question, context }` to `/api/ask`.
-3. The Worker calls Anthropic with streaming enabled.
-4. The client parses Anthropic SSE events and appends text deltas into the terminal output.
-5. If the API route is unavailable, unconfigured, rate-limited, or interrupted before text arrives, the client prints a local fallback answer derived from baked-in content.
+1. On `ask <question>`, the client checks the question length (≤ 500 chars) and whether a secret is already held for the tab.
+2. If no secret is held, the input switches to a **masked prompt** for the access secret. The secret is never echoed into the terminal, never written to command history, and is stored in `sessionStorage` for the tab. `Esc` cancels.
+3. The client builds a grounding context from the same site/experience/project/git-log content used by other commands and `POST`s `{ question, context, secret }` to `/api/ask`.
+4. The endpoint verifies the secret (constant-time), enforces caps, and calls Anthropic with streaming enabled.
+5. The client parses Anthropic SSE events and appends text deltas into the terminal output.
+6. On `401` the client clears the stored secret and asks the visitor to retry. On a network/other failure it prints a **local fallback** answer derived from baked-in content (free, no tokens).
 
-This fallback is deliberate: the terminal stays useful in local development and before Cloudflare secrets/KV are provisioned.
+The local fallback keeps the terminal useful in local development and if the API is unreachable. Because the résumé content is already fully public via `cat`/`git log`, the secret protects **token spend**, not information — rotate the secret to revoke access.
 
-See [[Cloudflare Worker]] for the Worker-side `/api/ask` route, secrets, and rate limiting.
+### Which endpoint actually serves `/api/ask`?
+
+There are two implementations, and this matters:
+
+- **`worker.js` on `main`** (front router) owns `/api/*` before proxying to the per-version Pages origins, so **at `seanmh.com` this is the handler that runs.** As of this contribution it still uses **Claude Haiku** and is **public with KV rate-limiting** (no secret gate).
+- **`src/pages/api/ask.ts`** (this branch) is the secret-gated **Claude Sonnet 5** route. It only runs when the c-terminal origin is hit directly (e.g. `seanmh-terminal.pages.dev/api/ask`); at `seanmh.com` it is shadowed by the front worker.
+
+**To make the secret gate + Sonnet 5 live at `seanmh.com`, the change must be ported into `worker.js` on `main`.** See [[Cloudflare Worker]].
 
 ## Cross-Feature Notes
 
