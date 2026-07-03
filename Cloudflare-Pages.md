@@ -14,6 +14,11 @@ Three Cloudflare Pages projects are connected to the same GitHub repo, each watc
 
 Each project auto-deploys when its watched branch is pushed. No manual intervention needed.
 
+
+## Terminal Build Artifact
+
+The `seanmh-terminal` project runs the normal `npm run build`, which triggers `prebuild` on `version/c-terminal`. That prebuild step runs `scripts/write-git-log.mjs` and generates `src/content/git-log.ts` for the terminal `git log` command. The generated file is gitignored and should not be committed.
+
 ## Direct Access
 
 The `.pages.dev` URLs are always accessible directly, bypassing the Worker. Useful for testing a specific version in isolation.

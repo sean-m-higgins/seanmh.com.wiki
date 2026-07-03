@@ -17,10 +17,11 @@ All versions share identical content files at these paths:
 ```
 src/content/site.ts          # name, title, tagline, email, social links
 src/content/experience.ts    # ExperienceEntry interface + experience array
+src/content/projects.ts      # ProjectEntry interface + terminal/project metadata
 src/assets/images/           # shared images (headshot, etc.)
 ```
 
-These files are the **content contract** — identical across all version branches.
+These files are the **content contract** — identical across all version branches. `projects.ts` was added for the interactive terminal command engine, but should remain shared so future visual versions can reuse the same project metadata.
 
 ## Files That Differ Per Version
 
@@ -31,6 +32,21 @@ src/components/     # completely different per version
 src/styles/         # different theme/typography per version
 ```
 
+### Shared Switcher Kit
+
+The Phase 1 universe dial is also intentionally synchronized across all version branches:
+
+```
+src/components/VersionSwitcher.astro
+src/styles/transitions.css
+```
+
+Treat these like shared infrastructure: update on `content` first when practical, then cherry-pick to each version branch so the dial, view-transition names, and transition CSS stay byte-identical.
+
+### Terminal-Only Generated Content
+
+`version/c-terminal` generates `src/content/git-log.ts` at dev/build time via `scripts/write-git-log.mjs`. That file is gitignored and should not be committed. It is not part of the shared content contract.
+
 ## Updating Content Across All Versions
 
 Use cherry-pick (not merge) because version branches diverge heavily in components/layouts. Content-only commits cherry-pick cleanly since the content files are identical in path and structure.
@@ -38,7 +54,7 @@ Use cherry-pick (not merge) because version branches diverge heavily in componen
 ```bash
 # 1. Make changes on the content branch
 git checkout content
-# edit src/content/site.ts or src/content/experience.ts
+# edit src/content/site.ts, src/content/experience.ts, or src/content/projects.ts
 git add -A && git commit -m "Update job title"
 
 # 2. Cherry-pick to each version branch
@@ -55,7 +71,7 @@ git push origin version/a-scroll version/b-card version/c-terminal
 ```bash
 git checkout -b version/d-whatever version/a-scroll
 # Rewrite src/pages/, src/layouts/, src/components/, src/styles/
-# Keep src/content/ and src/assets/ untouched
+# Keep shared src/content/ files and src/assets/ untouched unless the change is intentionally shared
 # Push branch
 ```
 

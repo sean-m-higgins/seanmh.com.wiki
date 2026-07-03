@@ -1,14 +1,23 @@
 # Cloudflare Worker
 
-The Worker sits at the edge and routes every request to `seanmh.com` to one of the three Cloudflare Pages origins.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of the three Cloudflare Pages origins. It also owns `/api/*` routes before any version proxying so API traffic never falls through to a Pages origin.
 
 **Source:** `worker.js` on the `main` branch
 
 **Routes:** `seanmh.com/*`, `www.seanmh.com/*`
 
-## Behavior
+## Request Flow
 
-1. **Manual switch (`?v=b-card`):** If a `?v=` query param is present, proxy to that version and set a new cookie. The param is stripped before proxying.
+1. Browser requests `seanmh.com`.
+2. Worker parses the public URL.
+3. If the path starts with `/api/`, the Worker handles it directly.
+4. Otherwise, Worker checks for a `?v=` param, then the `pv` cookie, then weighted random assignment.
+5. Worker proxies the request to the chosen Pages origin.
+6. Worker returns the proxied response with `X-Portfolio-Version` and appropriate cookie/cache headers.
+
+## Version Routing Behavior
+
+1. **Manual switch (`?v=b-card`):** If a valid `?v=` query param is present, proxy to that version and set a new cookie. The param is stripped before proxying.
 2. **Return visit (has cookie):** Route to the version stored in the `pv` cookie.
 3. **First visit (no cookie):** Randomly assign a version using weighted selection, set the cookie.
 
@@ -25,9 +34,48 @@ The Worker sits at the edge and routes every request to `seanmh.com` to one of t
 
 The cookie is only set on **page navigations** (document requests — `Sec-Fetch-Dest: document` or an HTML `Accept`) or on a **forced `?v=` switch**. Asset and subresource responses never set it. This prevents a stale in-flight subrequest from the previously-assigned version from overwriting a cookie that was just switched.
 
+## `/api/ask`
+
+The terminal version's `ask <question>` command calls `POST /api/ask`. This route is handled by the Worker before the version proxy.
+
+### Request
+
+```json
+{
+  "question": "What has Sean built?",
+  "context": "Grounding context built by the terminal client..."
+}
+```
+
+The client builds `context` from the same baked-in content used by terminal commands: site info, experience, projects, education, and recent generated git log entries. The Worker caps the context length before forwarding it.
+
+### Response
+
+- Success: streams Anthropic Server-Sent Events directly back to the browser (`Content-Type: text/event-stream`).
+- Missing secret/unconfigured infra: `503 {"error":"ask service not configured"}`.
+- Rate limited: `429 {"error":"Rate limit reached — please try again later."}`.
+- Unknown `/api/*` route: JSON `404`.
+
+The terminal client treats API errors as recoverable and falls back to a local, content-grounded answer.
+
+### Required Cloudflare bindings
+
+| Binding | Type | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Worker secret | Server-side Anthropic API key. Never exposed to the client. |
+| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting. |
+
+Current guardrails in `worker.js`:
+
+- Model constant: `claude-haiku-4-5-20251001` (verify current model ID before deploying).
+- Max output tokens: `512`.
+- Max question length: `500` chars.
+- Rate limit: `10` requests per IP per hour.
+- System prompt scopes answers to Sean and instructs the model not to invent facts beyond the provided context.
+
 ## Caching
 
-Document responses are returned with `Cache-Control: private, no-store` so a per-visitor version assignment is never cached and served to a different visitor.
+Document responses are returned with `Cache-Control: private, no-store` so a per-visitor version assignment is never cached and served to a different visitor. API responses are also `no-store`.
 
 ## Redirects
 
@@ -35,8 +83,9 @@ The Worker proxies origins with `redirect: 'manual'`. If an origin returns a `Lo
 
 ## Request Forwarding & Errors
 
-- The original request's method, headers, and body are forwarded to the origin (so non-GET requests work).
+- The original request's method, headers, and body are forwarded to the chosen Pages origin for non-API routes.
 - If the chosen origin is unreachable, the Worker returns a **502** with a plain-text message, `Cache-Control: no-store`, and the `X-Portfolio-Version` header.
+- API route errors are JSON and are not proxied to Pages.
 
 ## Version Weights
 
@@ -52,7 +101,7 @@ To favor a version, adjust the weights (e.g. `50/25/25`). Weights are relative, 
 
 ## Debug Header
 
-Every response includes `X-Portfolio-Version: <name>` for debugging. Check it in browser DevTools → Network → Response Headers.
+Every proxied version response includes `X-Portfolio-Version: <name>` for debugging. Check it in browser DevTools → Network → Response Headers.
 
 ## Deployment
 
@@ -60,8 +109,9 @@ The Worker was created via the Cloudflare Dashboard using the "Hello World" star
 
 ## Updating the Worker
 
-1. Edit `worker.js` on `main`, commit, push
-2. Copy the updated code into Cloudflare Dashboard → Workers → `seanmhdotcom` → Edit Code
-3. Save and Deploy
+1. Edit `worker.js` on `main`, commit, push.
+2. Copy the updated code into Cloudflare Dashboard → Workers → `seanmhdotcom` → Edit Code.
+3. Ensure required bindings/secrets exist if `/api/ask` changed.
+4. Save and Deploy.
 
 The source in the repo is the canonical copy, but it must be manually pasted into the Cloudflare dashboard after changes.

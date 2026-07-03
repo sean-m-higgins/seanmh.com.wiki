@@ -1,10 +1,24 @@
 # Version Switcher
 
-Each version branch includes a `VersionSwitcher.astro` component that lets visitors manually switch between portfolio versions.
+Each version branch includes a shared `VersionSwitcher.astro` component that lets visitors manually switch between portfolio versions. The current implementation is the Phase 1 **universe dial** with cross-document View Transition plumbing.
 
 ## UI
 
-A floating pill in the bottom-left corner showing three links: **Scroll**, **Card**, **Terminal**. The current version is highlighted with the accent color. The component uses a glass-blur backdrop and supports dark mode.
+The switcher is a floating dial in the bottom-left corner:
+
+- A compact circular core shows the current version glyph.
+- Hover/focus expands the dial to reveal **Scroll**, **Card**, and **Terminal** options.
+- Tapping the core toggles the dial open on touch devices.
+- The current version is highlighted with the accent color.
+- The dial uses a glass-blur backdrop and supports dark mode.
+
+Current glyphs:
+
+| Version | Label | Glyph |
+|---|---|---|
+| `a-scroll` | Scroll | `∿` |
+| `b-card` | Card | `▣` |
+| `c-terminal` | Terminal | `❯` |
 
 ## Location Per Branch
 
@@ -14,15 +28,53 @@ A floating pill in the bottom-left corner showing three links: **Scroll**, **Car
 | `version/b-card` | `src/layouts/CardLayout.astro` | `src/components/VersionSwitcher.astro` |
 | `version/c-terminal` | `src/layouts/TerminalLayout.astro` | `src/components/VersionSwitcher.astro` |
 
-## How It Works
+The component should stay byte-identical across version branches. The layout passes the current version as a prop:
 
-1. Clicking a non-current version navigates to `/?v=<name>` (e.g. `/?v=b-card`)
-2. The link has `data-astro-reload` to force a full page reload (bypasses Astro ViewTransitions client-side routing, which would otherwise prevent the switch from working since each version is a completely different site)
-3. The Cloudflare Worker intercepts this request
-4. Worker proxies to the requested version's origin
-5. Worker sets a new `pv` cookie so subsequent requests stay on that version
+```astro
+<VersionSwitcher current="c-terminal" />
+```
+
+## How Switching Works
+
+1. Clicking a non-current version navigates to `/?v=<name>` (e.g. `/?v=b-card`).
+2. The link has `data-astro-reload` to force a full document navigation. That is required because each version is a separate deployed site behind the Worker.
+3. The Cloudflare Worker intercepts the request, strips the Worker-only `v` param before proxying, and proxies to the requested origin.
+4. Worker sets a new `pv` cookie so subsequent requests stay on that version.
+5. The destination page can run a cross-document View Transition because all versions are served from the same public origin (`seanmh.com`).
 
 To exercise this flow locally (all versions on one origin), use the dev proxy — see [Development → Testing Version Switching Locally](Development#testing-version-switching-locally).
+
+## Cross-Document View Transitions
+
+Two shared files make the cinematic switch work:
+
+| File | Role |
+|---|---|
+| `src/components/VersionSwitcher.astro` | Dial UI plus `pageswap` / `pagereveal` handlers that remember the previous version and add transition types. |
+| `src/styles/transitions.css` | `@view-transition { navigation: auto; }`, named transition groups, per-version animation flavors, and reduced-motion handling. |
+
+### Named shared elements
+
+- `.universe-dial` has `view-transition-name: universe-dial` so the dial morphs across documents.
+- Each version has exactly one identity headline tagged `.vt-sean-name`, which maps to `view-transition-name: sean-name`.
+- Version intro containers use `.vt-skip-intro` so arrivals from a switch do not replay the page's full intro animation while the transition is already doing the reveal.
+
+### Transition types
+
+The dial script stores the departing version in `sessionStorage` during `pageswap`. On `pagereveal`, it adds types such as:
+
+- `from-a-scroll`
+- `from-b-card`
+- `from-c-terminal`
+- `to-a-scroll`
+- `to-b-card`
+- `to-c-terminal`
+
+`transitions.css` uses these to style per-version flavor: terminal CRT in/out, card tilt, scroll rise, plus a base root cross-fade.
+
+## Progressive Enhancement
+
+Browsers without cross-document View Transitions ignore the CSS and navigate normally. `prefers-reduced-motion: reduce` disables transition animations. The switcher must never block navigation on View Transition support.
 
 ## Meta Tag
 
@@ -32,8 +84,13 @@ Each version's layout includes a meta tag identifying the version:
 <meta name="portfolio-version" content="a-scroll" />
 ```
 
-This is set per branch (the `current` variable in the component and the meta tag content differ on each branch).
+The dial script reads this to know the current page when storing transition state.
 
 ## Modifying the Switcher
 
-The component is independent on each branch. If you change the design, you need to update it on all three version branches. If adding a new version, add it to the `versions` array in the component on every branch.
+Treat the switcher kit as shared infrastructure:
+
+1. Update `src/components/VersionSwitcher.astro` and/or `src/styles/transitions.css` on the `content` branch when possible.
+2. Cherry-pick the change to `version/a-scroll`, `version/b-card`, and `version/c-terminal`.
+3. Verify the copies remain byte-identical across branches.
+4. If adding a new version, update the Worker's `VERSIONS` array, the dial's `versions` array on every branch, and any transition CSS/types needed for the new version.

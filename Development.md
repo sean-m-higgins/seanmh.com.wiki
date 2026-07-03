@@ -23,8 +23,8 @@ npm run dev      # localhost:4321
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start dev server on localhost:4321 |
-| `npm run build` | Production build to `dist/` |
+| `npm run dev` | Start dev server on localhost:4321. On `version/c-terminal`, `predev` first generates `src/content/git-log.ts`. |
+| `npm run build` | Production build to `dist/`. On `version/c-terminal`, `prebuild` first generates `src/content/git-log.ts`. |
 | `npm run preview` | Preview production build locally |
 
 ## Working on a Specific Version
@@ -38,6 +38,20 @@ git checkout version/c-terminal  # terminal version
 ```
 
 Each branch has its own layouts, components, pages, and styles. The `main` and `content` branches do not contain buildable Astro sites.
+
+
+## Terminal Version Notes
+
+`version/c-terminal` has a real interactive command engine after its boot animation. See [[Terminal Command Engine]] for the command registry and implementation details.
+
+Generated git history:
+
+- `scripts/write-git-log.mjs` runs on `predev` and `prebuild`.
+- It writes `src/content/git-log.ts` from `git log --oneline -n 20`.
+- `src/content/git-log.ts` is gitignored; do not commit it.
+- If you want to refresh it manually: `node scripts/write-git-log.mjs`.
+
+The `ask <question>` command can be tested locally without Cloudflare secrets: `/api/ask` will be unavailable in a plain Astro dev server, so the terminal falls back to its local content-grounded answer. To test the live Worker-backed Claude stream, deploy the Worker with `ANTHROPIC_API_KEY` and `ASK_RL` configured; see [[Cloudflare Worker]].
 
 ## Testing Version Switching Locally
 

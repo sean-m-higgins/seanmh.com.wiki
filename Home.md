@@ -15,9 +15,10 @@ Visitor → seanmh.com (Cloudflare DNS)
 
 - [[Architecture]] — Services, DNS, infrastructure overview
 - [[Branching Strategy]] — Branch layout, content contract, syncing content across versions
-- [[Cloudflare Worker]] — Version routing logic, cookies, weights, manual override
+- [[Cloudflare Worker]] — Version routing logic, cookies, weights, manual override, and `/api/ask`
 - [[Cloudflare Pages]] — Pages project setup and auto-deploy config
 - [[Version Switcher]] — The in-page UI for switching between versions
 - [[Development]] — Local dev setup, tech stack, adding new versions
-- [[Pretext Terminal]] — Pretext.js-driven line-by-line output reveal on `version/c-terminal`
+- [[Pretext Terminal]] — Pretext.js-driven line-by-line boot-sequence output reveal on `version/c-terminal`
+- [[Terminal Command Engine]] — Interactive prompt, command registry, history, completion, generated `git log`, and `ask`
 - [[Terminal Window Controls]] — Functional close / minimize / maximize buttons on `version/c-terminal`
