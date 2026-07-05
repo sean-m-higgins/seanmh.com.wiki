@@ -66,6 +66,14 @@ On fine pointers only (`(pointer: fine)`), the cursor acts as a smoothed repulso
 
 Pressing and holding anywhere on the background (except on links/buttons) "bows" the plate: the resonance order sweeps upward. Crucially, `(n, m)` glide through **non-integer** values while held, so the nodal lines migrate continuously through higher-order figures, and the plate jitter increases (as if vibrating harder). On release it settles to the nearest integer mode and resumes the normal morph schedule. This is the primary interaction available to touch users.
 
+Because the interaction is a *hold* (not a tap) and intentionally subtle, a faint monospace hint — *"press & hold anywhere, then watch"* — sits at the bottom-left (`#bg-hint`). Like the reset button it is `hidden` in markup and only revealed when the particle layer initializes (so it stays hidden under reduced motion / no WebGL). It fades out over 1s the first time a hold lasts at least 1.2s, retiring itself once the user has demonstrably found the gesture; a quick stray tap does not dismiss it.
+
+### Tilt gravity (touch devices)
+
+On coarse pointers (`(pointer: coarse)`) the device's orientation sensor adds a **gravity bias** to every particle's force, so the field slides "downhill" as the phone tilts — the beads pour off the nodal lines and resettle when it is leveled. The tilt is measured **relative to the neutral angle the phone was held at** when tracking began (the first sensor reading is captured as the baseline), so it responds to how you move the phone rather than to absolute vertical. Full strength is reached at 25° of tilt (`TILT_MAX_DEG`), smoothed with a 0.25s time constant, and `screen.orientation.angle` is used to remap the axes in landscape.
+
+iOS gates the orientation sensor behind `DeviceOrientationEvent.requestPermission()`, which must be called from a user gesture — so where that API exists, permission is requested on the **first background press** (piggybacking the bow gesture; no extra UI). Other devices (Android, etc.) enable the listener immediately. The feature is touch-only (desktop never sees a permission prompt) and is skipped under reduced motion.
+
 ### Reset button
 
 A small circular-arrow button (`#bg-reset`) sits at the bottom-right, just left of the theme toggle. Clicking it restores every particle to its **original load position** and zeroes velocities; the field then re-converges to the current pattern. A snapshot of the load-time positions is taken once at init.
@@ -95,7 +103,7 @@ Light theme uses a deeper green and higher alpha so the lines keep contrast on w
 - **WebGL failure** → renderer construction is wrapped in `try/catch`; on failure `init()` returns `null` and the transparent canvas leaves the flat CSS background untouched.
 - **Resize** is handled without rebuilding particles.
 
-The most-used feel constants (particle density, morph timing, cursor/bow strength, alphas) are plain `const`s at the top of the component script.
+The most-used feel constants (particle density, morph timing, cursor/bow strength, tilt strength and range, alphas) are plain `const`s at the top of the component script.
 
 ## Lifecycle
 
