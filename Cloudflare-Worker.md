@@ -38,12 +38,15 @@ The cookie is only set on **page navigations** (document requests — `Sec-Fetch
 
 The terminal version's `ask <question>` command calls `POST /api/ask`. This route is handled by the Worker before the version proxy.
 
+The endpoint is **not public**: callers must present the shared access secret (`ASK_SECRET` Worker secret) that the terminal client collects at its masked prompt. No valid secret ⇒ no paid model call. Rotate `ASK_SECRET` to revoke access.
+
 ### Request
 
 ```json
 {
   "question": "What has Sean built?",
-  "context": "Grounding context built by the terminal client..."
+  "context": "Grounding context built by the terminal client...",
+  "secret": "the shared access secret Sean hands out"
 }
 ```
 
@@ -52,28 +55,31 @@ The client builds `context` from the same baked-in content used by terminal comm
 ### Response
 
 - Success: streams Anthropic Server-Sent Events directly back to the browser (`Content-Type: text/event-stream`).
-- Missing secret/unconfigured infra: `503 {"error":"ask service not configured"}`.
+- Missing/wrong secret: `401 {"error":"invalid secret"}` — the terminal client clears its stored secret and re-prompts.
+- Unconfigured infra (no `ANTHROPIC_API_KEY` or `ASK_SECRET`): `503 {"error":"ask service not configured"}`.
 - Rate limited: `429 {"error":"Rate limit reached — please try again later."}`.
 - Unknown `/api/*` route: JSON `404`.
 
-The terminal client treats API errors as recoverable and falls back to a local, content-grounded answer.
+The terminal client treats non-401 API errors as recoverable and falls back to a local, content-grounded answer.
 
 ### Required Cloudflare bindings
 
 | Binding | Type | Purpose |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Worker secret | Server-side Anthropic API key. Never exposed to the client. |
-| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting. |
+| `ASK_SECRET` | Worker secret | Shared access secret gating the endpoint. Hand out to grant access; rotate to revoke. |
+| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting; also throttles brute-force guesses at the secret (it runs before the secret check). |
 
 Current guardrails in `worker.js`:
 
-- Model constant: `claude-haiku-4-5-20251001` (verify current model ID before deploying).
-- Max output tokens: `512`.
+- Model constant: `claude-sonnet-5`, with `thinking: {type: "disabled"}` (Sonnet 5 defaults to adaptive thinking when the field is omitted; disabling keeps responses fast).
+- Secret compared in constant time (`timingSafeEqual`), checked after the rate limit so guesses burn quota.
+- Max output tokens: `600`.
 - Max question length: `500` chars.
 - Rate limit: `10` requests per IP per hour.
 - System prompt scopes answers to Sean and instructs the model not to invent facts beyond the provided context.
 
-> ⚠️ **Pending redesign (not yet in `worker.js`):** the intended posture is **secret-gated** rather than public, on **Claude Sonnet 5**. A reference implementation now exists on `version/c-terminal` as an Astro route (`src/pages/api/ask.ts`): it verifies a shared `ASK_SECRET` (constant-time) before calling the model, caps question/context/`max_tokens`, and passes the SSE stream straight through. **That route is shadowed at `seanmh.com`** because this front worker owns `/api/*` — so until the secret gate + Sonnet 5 are ported into `worker.js` here, the live endpoint remains public Haiku. When porting, add an `ASK_SECRET` Worker secret and switch `ASK_MODEL` to `claude-sonnet-5`; the client already sends `{ question, context, secret }` and handles `401` by re-prompting.
+> A near-identical reference implementation lives on `version/c-terminal` as an Astro route (`src/pages/api/ask.ts`). It is **shadowed at `seanmh.com`** because this front worker owns `/api/*`; it only answers when the c-terminal Pages origin is hit directly, and is what `astro dev` serves locally (via `.dev.vars`). Keep the two in sync when changing the contract.
 
 ## Caching
 

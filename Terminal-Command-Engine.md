@@ -78,12 +78,12 @@ The local fallback keeps the terminal useful in local development and if the API
 
 ### Which endpoint actually serves `/api/ask`?
 
-There are two implementations, and this matters:
+There are two implementations of the same contract (`{question, context, secret}` in, Anthropic SSE out, `401` on a bad secret):
 
-- **`worker.js` on `main`** (front router) owns `/api/*` before proxying to the per-version Pages origins, so **at `seanmh.com` this is the handler that runs.** As of this contribution it still uses **Claude Haiku** and is **public with KV rate-limiting** (no secret gate).
-- **`src/pages/api/ask.ts`** (this branch) is the secret-gated **Claude Sonnet 5** route. It only runs when the c-terminal origin is hit directly (e.g. `seanmh-terminal.pages.dev/api/ask`); at `seanmh.com` it is shadowed by the front worker.
+- **`worker.js` on `main`** (front router) owns `/api/*` before proxying to the per-version Pages origins, so **at `seanmh.com` this is the handler that runs.** It is secret-gated Claude Sonnet 5 with KV rate limiting. Remember the worker is deployed by pasting into the Cloudflare dashboard — a commit on `main` alone does not change production.
+- **`src/pages/api/ask.ts`** (this branch) is the near-identical Astro route. It runs when the c-terminal origin is hit directly (e.g. `seanmh-terminal.pages.dev/api/ask`) and is what `astro dev` serves locally (via `.dev.vars`); at `seanmh.com` it is shadowed by the front worker.
 
-**To make the secret gate + Sonnet 5 live at `seanmh.com`, the change must be ported into `worker.js` on `main`.** See [[Cloudflare Worker]].
+Keep the two in sync when changing the contract. See [[Cloudflare Worker]] for the worker-side guardrails and required bindings.
 
 ## Cross-Feature Notes
 
