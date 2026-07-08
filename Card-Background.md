@@ -35,7 +35,7 @@ Both use `NormalBlending` with depth test/write disabled so they composite predi
 
 ## Layer 1 — Topographic Contours
 
-A fullscreen fragment shader draws slowly breathing contour lines from 4-octave value-noise fbm, with a low-frequency domain warp so the "terrain" drifts. Contour bands come from `fract(noise * 9.0)`; lines are anti-aliased with `fwidth`. A center vignette (`guard`) fades the lines out toward the middle of the viewport so they never fight the card text.
+A fullscreen fragment shader draws slowly breathing contour lines from 4-octave value-noise fbm, with a low-frequency domain warp so the "terrain" drifts. Contour bands come from `fract(noise * 9.0)`; lines are anti-aliased with `fwidth`. A center vignette (`guard`) fades the lines out toward the middle of the viewport so they never fight the card text. The guard's aspect correction is clamped to ≥ 1 (`ga = max(aspect, 1.0)`, used by both this shader and the particle vertex shader): on tall/narrow screens the guard becomes a card-shaped ellipse instead of a circle whose 0.55 radius would swallow the entire mid-height band — without the clamp, portrait phones showed a dim field everywhere and particles sliding sideways under tilt faded to ~5% alpha. Wide viewports are unaffected (`aspect > 1` already).
 
 The contour lines are **neon green** to stand out against both backgrounds. See [Theme Reactivity](#theme-reactivity) for the exact colors.
 
@@ -75,6 +75,8 @@ On coarse pointers (`(pointer: coarse)`) the device's orientation sensor adds a 
 iOS gates the orientation sensor behind `DeviceOrientationEvent.requestPermission()`, which must be triggered by a **direct tap**. So where that API exists, an explicit *"tap to enable tilt"* button (`#bg-tilt`, bottom-center) is revealed and its click makes the request — the tap is the user gesture iOS requires. On grant the button fades out and the sensor listener attaches; if the request is denied (or iOS *Settings › Safari › Motion & Orientation Access* is off, which rejects it silently), the button text changes to point the user there instead of failing invisibly. Other devices (Android, etc.) need no permission and enable the listener immediately with no button. The feature is touch-only (desktop never sees the button or a prompt) and is skipped under reduced motion.
 
 > An earlier version requested permission silently on the first background press; because iOS rejects the request when the motion toggle is off (and the failure was swallowed), tilt could stay off with no feedback. The explicit button replaced that.
+
+Once tilt has been enabled (after the iOS grant, or immediately on Android), a **tilted-phone toggle button** (`#bg-tilt-toggle`) appears in the bottom-right cluster, left of the reset button. Tapping it detaches the sensor listener and eases the gravity bias back to zero through the existing smoothing (no snap); the icon dims and `aria-pressed` flips. Tapping again re-attaches and **recalibrates neutral to the current grip** — no re-permission is needed on iOS within the session.
 
 ### Reset button
 
