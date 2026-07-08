@@ -52,6 +52,15 @@ The endpoint is **not public**: callers must present the shared access secret (`
 
 The client builds `context` from the same baked-in content used by terminal commands: site info, experience, projects, education, and recent generated git log entries. The Worker caps the context length before forwarding it.
 
+### Server-side context (invisible to the browser)
+
+The Worker also appends an **optional server-side grounding context** — e.g. a much more detailed résumé — stored as a KV value under key `server-context` in the `ASK_RL` namespace. Properties:
+
+- Never ships to the browser and never lives in the (public) repo — it exists only in Cloudflare KV.
+- Appended **after the secret gate**, so only secret-holders can even query it. Anything in it can still surface in answers, so keep it "share with a recruiter" private, not actually-sensitive.
+- Capped at 24,000 chars (~7.5K tokens). Missing key/binding or a KV error degrades to client-context-only behavior.
+- Update it in Dashboard → Storage & Databases → KV → (ASK_RL namespace) → key `server-context`. Changes apply on the next request, no redeploy needed.
+
 ### Response
 
 - Success: streams Anthropic Server-Sent Events directly back to the browser (`Content-Type: text/event-stream`).
@@ -68,7 +77,7 @@ The terminal client treats non-401 API errors as recoverable and falls back to a
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Worker secret | Server-side Anthropic API key. Never exposed to the client. |
 | `ASK_SECRET` | Worker secret | Shared access secret gating the endpoint. Hand out to grant access; rotate to revoke. |
-| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting; also throttles brute-force guesses at the secret (it runs before the secret check). |
+| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting (also throttles brute-force guesses at the secret — it runs before the secret check), plus storage for the optional `server-context` value. |
 
 Current guardrails in `worker.js`:
 
