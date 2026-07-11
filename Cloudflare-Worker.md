@@ -122,13 +122,16 @@ Every proxied version response includes `X-Portfolio-Version: <name>` for debugg
 
 ## Deployment
 
-The Worker was created via the Cloudflare Dashboard using the "Hello World" starter (not connected to Git). It is **not auto-deployed** from the repo.
+The Worker deploys from the repo with wrangler — `wrangler.jsonc` on `main` names the worker (`seanmhdotcom`), points at `worker.js`, and declares the `ASK_RL` KV namespace binding, so **code and bindings ship together atomically**. It is still not auto-deployed on push; deploying is a manual (but one-command) step.
 
 ## Updating the Worker
 
 1. Edit `worker.js` on `main`, commit, push.
-2. Copy the updated code into Cloudflare Dashboard → Workers → `seanmhdotcom` → Edit Code.
-3. Ensure required bindings/secrets exist if `/api/ask` changed.
-4. Save and Deploy.
+2. From the `main` checkout: `npx wrangler deploy` (requires a one-time `npx wrangler login`).
 
-The source in the repo is the canonical copy, but it must be manually pasted into the Cloudflare dashboard after changes.
+Notes:
+- Secrets (`ANTHROPIC_API_KEY`, `ASK_SECRET`) are never touched by deploys — manage them via `wrangler secret put <NAME>` or the dashboard.
+- `keep_vars: true` in the config preserves any plaintext vars set in the dashboard.
+- Routes (`seanmh.com/*`, `www.seanmh.com/*`) are managed in the dashboard and left untouched by deploys.
+- **History lesson:** the old flow was pasting code into the dashboard editor and adding bindings by hand in Settings. That's how the `ASK_RL` binding ended up missing for weeks — KV-dependent features (rate limiting, server-side ask context) silently no-oped because the code degrades gracefully when `env.ASK_RL` is absent. Declaring bindings in `wrangler.jsonc` makes that failure mode impossible.
+- ⚠️ Never run `wrangler deploy` / `npm run deploy` from a **version branch** worktree against the router's name — `version/c-terminal`'s own `wrangler.jsonc` is deliberately named `seanmh-terminal` (not `seanmhdotcom`) so a stray deploy can't replace the router.
