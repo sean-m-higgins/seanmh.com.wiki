@@ -18,6 +18,7 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Cloudflare Worker]] — Version routing logic, cookies, weights, manual override, and `/api/ask`
 - [[Cloudflare Pages]] — Pages project setup and auto-deploy config
 - [[Version Switcher]] — The in-page UI for switching between versions
+- [[Scroll Experience]] — GSAP/Lenis scroll-driven scenes (pinned hero, reveals, timeline draw) on `version/a-scroll`
 - [[Card Background]] — Interactive three.js Chladni-particle + topographic background on `version/b-card`
 - [[Development]] — Local dev setup, tech stack, adding new versions
 - [[Pretext Terminal]] — Pretext.js-driven line-by-line boot-sequence output reveal on `version/c-terminal`
