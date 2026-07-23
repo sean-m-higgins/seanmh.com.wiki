@@ -21,7 +21,9 @@ src/content/projects.ts      # ProjectEntry interface + terminal/project metadat
 src/assets/images/           # shared images (headshot, etc.)
 ```
 
-These files are the **content contract** — identical across all version branches. `projects.ts` was added for the interactive terminal command engine, but should remain shared so future visual versions can reuse the same project metadata.
+These files are the **content contract** — meant to stay identical across all version branches. `projects.ts` was added for the interactive terminal command engine, but should remain shared so future visual versions can reuse the same project metadata.
+
+> **Exception — `version/a-scroll` has diverged.** The scroll version now expands `experience.ts` (`description: string` → `highlights: string[]` for multi-bullet roles) and adds an a-scroll-only `src/content/about.ts` (`currentFocus`, `differentiators`, `testimonials`). `b-card` / `c-terminal` keep the original single-`description` shape. Re-syncing this content to other versions is a **manual port, not a cherry-pick**. See [[Scroll Experience]].
 
 ## Files That Differ Per Version
 
