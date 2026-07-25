@@ -6,7 +6,7 @@ It is Tier 2 of `plans/next-level-plan.html` ("one signature interactive piece")
 
 > **Deployment status:** the branch is built and pushed (Astro 7, Node ≥22, matching the other version branches), and a local worktree exists at `../wt/nexus`, but the `seanmh-nexus` Cloudflare Pages project doesn't exist yet.
 >
-> **Routing decision:** nexus is **deliberately not** going into the `VERSIONS` array in `worker.js` — it will not be part of the random first-visit rotation like a-scroll/b-card/c-terminal. The plan instead is a manual entry point: a button in the shared [[Version Switcher]] kit (`VersionSwitcher.astro`/`transitions.css`, synced across all version branches) that links visitors from any version into the nexus, the same way `?v=` overrides work today. That switcher change is not yet built.
+> **Routing decision:** nexus is **deliberately not** going into the `VERSIONS` array in `worker.js` — it will not be part of the random first-visit rotation like a-scroll/b-card/c-terminal. Instead it has a manual entry point: the liquid **NEXUS launcher** button in the shared [[Version Switcher]] kit (synced across all version branches), which links visitors from any version into the nexus via `/?v=nexus`. That button is **built and pushed** (see [[Version Switcher]] → Nexus launcher). What remains is the infrastructure that makes `/?v=nexus` actually resolve — see Remaining Setup below.
 
 ## Files
 
@@ -91,5 +91,7 @@ See [[Development]] for the general multi-worktree setup. Unlike the "Adding a N
 
 ## Remaining Setup
 
+The **switcher button is done** (the NEXUS launcher, shipped to `content` and all three version branches). Two infrastructure steps remain before clicking it actually lands on the nexus:
+
 1. **Create the Cloudflare Pages project.** This step needs the Cloudflare dashboard (Pages → Create Project → Connect to Git → select `sean-m-higgins/seanmh.com`, production branch `version/nexus`, build command `npm run build`, output directory `dist`) — the GitHub App connection can't be done from the CLI/wrangler. See [[Cloudflare Pages]].
-2. **Add the switcher entry point.** Once deployed, add a button/link to `VersionSwitcher.astro` (on `content`, then cherry-picked to every version branch, per the shared switcher kit convention) that sends visitors to the nexus — not a `VERSIONS`-array rotation entry.
+2. **Teach the Worker to resolve `/?v=nexus`.** `worker.js` must recognize `nexus` as a valid `?v=` override target and proxy it to the new `seanmh-nexus.pages.dev` origin — **without** adding it to the `VERSIONS` rotation weights (so it never gets randomly assigned). Until then, `/?v=nexus` falls through to a normal random/cookie version, so the launcher button is a no-op in production.
