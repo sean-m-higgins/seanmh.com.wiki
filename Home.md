@@ -1,6 +1,6 @@
 # seanmh.com Wiki
 
-seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages.
+seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. A fourth, standalone version — [[Nexus]], a 3D portal entry world — exists on its own branch but is not yet wired into the Worker's rotation.
 
 ```
 Visitor → seanmh.com (Cloudflare DNS)
@@ -26,3 +26,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Pretext Terminal]] — Pretext.js-driven line-by-line boot-sequence output reveal on `version/c-terminal`
 - [[Terminal Command Engine]] — Interactive prompt, command registry, history, completion, generated `git log`, and `ask`
 - [[Terminal Window Controls]] — Functional close / minimize / maximize buttons on `version/c-terminal`
+- [[Nexus]] — 3D portal entry world (three.js) on `version/nexus`; each other version is a portal, not yet wired into rotation
