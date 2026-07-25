@@ -4,7 +4,9 @@
 
 It is Tier 2 of `plans/next-level-plan.html` ("one signature interactive piece"), built with [three.js](https://threejs.org) — the same library [[Card Background]] uses on `version/b-card`, but here it's the entire page rather than a background layer.
 
-> **Deployment status:** the branch is built and pushed, and a local worktree exists at `../wt/nexus`, but it is **not yet** wired up — no `seanmh-nexus` Cloudflare Pages project exists yet, and it is not in the `VERSIONS` array in `worker.js` on `main`. See [[Cloudflare Pages]] and [[Cloudflare Worker]] for what that wiring looks like once it's added.
+> **Deployment status:** the branch is built and pushed (Astro 7, Node ≥22, matching the other version branches), and a local worktree exists at `../wt/nexus`, but the `seanmh-nexus` Cloudflare Pages project doesn't exist yet.
+>
+> **Routing decision:** nexus is **deliberately not** going into the `VERSIONS` array in `worker.js` — it will not be part of the random first-visit rotation like a-scroll/b-card/c-terminal. The plan instead is a manual entry point: a button in the shared [[Version Switcher]] kit (`VersionSwitcher.astro`/`transitions.css`, synced across all version branches) that links visitors from any version into the nexus, the same way `?v=` overrides work today. That switcher change is not yet built.
 
 ## Files
 
@@ -76,12 +78,18 @@ The scene's client JS bundle is **~131 KB gzipped** (three.js + the scene code),
 
 ## Local Development
 
-Like the other version branches, this one needs its own `npm install` (dependencies aren't shared across git worktrees) and Node ≥ 20:
+Like the other version branches, this one needs its own `npm install` (dependencies aren't shared across git worktrees) and Node ≥ 22:
 
 ```bash
 cd ../wt/nexus   # or wherever you've checked it out
 npm install
 npm run dev      # localhost:4321
+npm run check    # astro check
 ```
 
-See [[Development]] for the general multi-worktree setup, and [[Branching Strategy]] for how new versions get added to the `VERSIONS` array and a `VersionSwitcher` entry once ready to deploy (this branch intentionally skips the switcher entry, since it has no switcher).
+See [[Development]] for the general multi-worktree setup. Unlike the "Adding a New Version" steps in [[Branching Strategy]], this branch is intentionally **not** added to the `VERSIONS` array or given a `VersionSwitcher` entry — see the routing decision above.
+
+## Remaining Setup
+
+1. **Create the Cloudflare Pages project.** This step needs the Cloudflare dashboard (Pages → Create Project → Connect to Git → select `sean-m-higgins/seanmh.com`, production branch `version/nexus`, build command `npm run build`, output directory `dist`) — the GitHub App connection can't be done from the CLI/wrangler. See [[Cloudflare Pages]].
+2. **Add the switcher entry point.** Once deployed, add a button/link to `VersionSwitcher.astro` (on `content`, then cherry-picked to every version branch, per the shared switcher kit convention) that sends visitors to the nexus — not a `VERSIONS`-array rotation entry.

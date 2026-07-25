@@ -9,7 +9,7 @@
 | `version/a-scroll` | Scrollable single-page portfolio | seanmh-scroll.pages.dev |
 | `version/b-card` | Single-viewport digital business card | seanmh-card.pages.dev |
 | `version/c-terminal` | Terminal/CLI-themed portfolio | seanmh-terminal.pages.dev |
-| `version/nexus` | 3D portal entry world (see [[Nexus]]) | Not yet deployed — no Pages project created, not in the `VERSIONS` array |
+| `version/nexus` | 3D portal entry world (see [[Nexus]]) | Not yet deployed — no Pages project created; intentionally not in the `VERSIONS` array (manual entry point via the switcher instead, not rotation) |
 
 ## Content Contract
 
@@ -85,4 +85,4 @@ Then in Cloudflare:
 2. Add the new version to the `VERSIONS` array in `worker.js`
 3. Add it to the `VersionSwitcher.astro` component on all branches
 
-`version/nexus` (see [[Nexus]]) followed step 0 (branch created, pushed) but not yet steps 1–3 — it currently only works if visited directly via a Pages/`wrangler dev` URL, not through seanmh.com.
+`version/nexus` (see [[Nexus]]) is a deliberate exception to steps 2–3: it's a manual entry point, not a rotation option, so it will **not** go in the `VERSIONS` array. The plan is a switcher button/link instead of a `VersionSwitcher.astro` rotation entry. Step 1 (the Pages project) is still pending — see [[Nexus]] for the remaining setup checklist.
