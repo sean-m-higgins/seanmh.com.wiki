@@ -9,7 +9,7 @@
 | `version/a-scroll` | Scrollable single-page portfolio | seanmh-scroll.pages.dev |
 | `version/b-card` | Single-viewport digital business card | seanmh-card.pages.dev |
 | `version/c-terminal` | Terminal/CLI-themed portfolio | seanmh-terminal.pages.dev |
-| `version/nexus` | 3D portal entry world (see [[Nexus]]) | Not yet deployed — no Pages project created; intentionally not in the `VERSIONS` array (manual entry point via the switcher instead, not rotation) |
+| `version/nexus` | 3D portal entry world (see [[Nexus]]) | seanmh-nexus.pages.dev — reachable only via `/?v=nexus` (the switcher's NEXUS launcher); intentionally not in the `VERSIONS` rotation |
 
 ## Content Contract
 

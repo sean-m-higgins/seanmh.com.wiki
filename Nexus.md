@@ -4,9 +4,9 @@
 
 It is Tier 2 of `plans/next-level-plan.html` ("one signature interactive piece"), built with [three.js](https://threejs.org) — the same library [[Card Background]] uses on `version/b-card`, but here it's the entire page rather than a background layer.
 
-> **Deployment status:** the branch is built and pushed (Astro 7, Node ≥22, matching the other version branches), and a local worktree exists at `../wt/nexus`, but the `seanmh-nexus` Cloudflare Pages project doesn't exist yet.
+> **Deployment status: live.** `version/nexus` (Astro 7, Node ≥22) auto-deploys to the `seanmh-nexus` Cloudflare Pages project (`seanmh-nexus.pages.dev`), and the router Worker resolves `/?v=nexus` to it. Verified end-to-end on production: the switcher's NEXUS launcher navigates into the 3D portal world.
 >
-> **Routing decision:** nexus is **deliberately not** going into the `VERSIONS` array in `worker.js` — it will not be part of the random first-visit rotation like a-scroll/b-card/c-terminal. Instead it has a manual entry point: the liquid **NEXUS launcher** button in the shared [[Version Switcher]] kit (synced across all version branches), which links visitors from any version into the nexus via `/?v=nexus`. That button is **built and pushed** (see [[Version Switcher]] → Nexus launcher). What remains is the infrastructure that makes `/?v=nexus` actually resolve — see Remaining Setup below.
+> **Routing decision:** nexus is **deliberately not** in the `VERSIONS` array in `worker.js`, so it's never part of the random first-visit rotation like a-scroll/b-card/c-terminal. Its only entry point is the liquid **NEXUS launcher** button in the shared [[Version Switcher]] kit (synced across all version branches), which links visitors from any version into the nexus via `/?v=nexus`. The Worker recognizes `nexus` as a routable `?v=`/cookie target (via `ROUTABLE = [...VERSIONS, NEXUS]`) but `pickVersion()` still draws only from `VERSIONS`. See [[Cloudflare Worker]] and [[Version Switcher]] → Nexus launcher.
 
 ## Files
 
@@ -89,9 +89,8 @@ npm run check    # astro check
 
 See [[Development]] for the general multi-worktree setup. Unlike the "Adding a New Version" steps in [[Branching Strategy]], this branch is intentionally **not** added to the `VERSIONS` array or given a `VersionSwitcher` entry — see the routing decision above.
 
-## Remaining Setup
+## How It's Wired (all done)
 
-The **switcher button is done** (the NEXUS launcher, shipped to `content` and all three version branches). Two infrastructure steps remain before clicking it actually lands on the nexus:
-
-1. **Create the Cloudflare Pages project.** This step needs the Cloudflare dashboard (Pages → Create Project → Connect to Git → select `sean-m-higgins/seanmh.com`, production branch `version/nexus`, build command `npm run build`, output directory `dist`) — the GitHub App connection can't be done from the CLI/wrangler. See [[Cloudflare Pages]].
-2. **Teach the Worker to resolve `/?v=nexus`.** `worker.js` must recognize `nexus` as a valid `?v=` override target and proxy it to the new `seanmh-nexus.pages.dev` origin — **without** adding it to the `VERSIONS` rotation weights (so it never gets randomly assigned). Until then, `/?v=nexus` falls through to a normal random/cookie version, so the launcher button is a no-op in production.
+1. **NEXUS launcher** — the liquid button in `VersionSwitcher.astro`, shipped to `content` + all three version branches. See [[Version Switcher]] → Nexus launcher.
+2. **Cloudflare Pages project** `seanmh-nexus` — git-connected to `version/nexus` (build `npm run build`, output `dist`), serving `seanmh-nexus.pages.dev`. See [[Cloudflare Pages]].
+3. **Worker routing** — `worker.js` resolves `/?v=nexus` (and a sticky `pv=nexus` cookie) to the nexus origin via `ROUTABLE = [...VERSIONS, NEXUS]`, while `pickVersion()` still draws only from `VERSIONS`. Covered by `test/worker.test.js`. See [[Cloudflare Worker]].

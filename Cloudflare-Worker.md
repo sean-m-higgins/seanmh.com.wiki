@@ -1,6 +1,6 @@
 # Cloudflare Worker
 
-The Worker sits at the edge and routes requests to `seanmh.com` to one of the three Cloudflare Pages origins. It also owns `/api/*` routes before any version proxying so API traffic never falls through to a Pages origin.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of the three rotation Cloudflare Pages origins (plus the manual-only [[Nexus]] origin). It also owns `/api/*` routes before any version proxying so API traffic never falls through to a Pages origin.
 
 **Source:** `worker.js` on the `main` branch
 
@@ -20,6 +20,15 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 1. **Manual switch (`?v=b-card`):** If a valid `?v=` query param is present, proxy to that version and set a new cookie. The param is stripped before proxying.
 2. **Return visit (has cookie):** Route to the version stored in the `pv` cookie.
 3. **First visit (no cookie):** Randomly assign a version using weighted selection, set the cookie.
+
+### Routable vs. rotation
+
+Two lists back this in `worker.js`:
+
+- `VERSIONS` — the three rotation origins (`a-scroll`, `b-card`, `c-terminal`) with weights. `pickVersion()` draws only from here, so a first-time visitor only ever lands on one of these three.
+- `ROUTABLE = [...VERSIONS, NEXUS]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` and a sticky `pv=nexus` cookie route to `seanmh-nexus.pages.dev`.
+
+The [[Nexus]] is therefore reachable **only** by explicit `?v=nexus` (the switcher's NEXUS launcher) — never by random assignment. Its behavior (cookie stickiness, exclusion from rotation) is covered by `test/worker.test.js`.
 
 ## Cookie
 

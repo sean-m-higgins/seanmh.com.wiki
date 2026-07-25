@@ -9,7 +9,7 @@ Three Cloudflare Pages projects are connected to the same GitHub repo, each watc
 | seanmh-scroll | `version/a-scroll` | `npm run build` | `dist` | seanmh-scroll.pages.dev |
 | seanmh-card | `version/b-card` | `npm run build` | `dist` | seanmh-card.pages.dev |
 | seanmh-terminal | `version/c-terminal` | `npm run build` | `dist` | seanmh-terminal.pages.dev |
-| seanmh-nexus | `version/nexus` | `npm run build` | `dist` | seanmh-nexus.pages.dev (pending — not created yet, see [[Nexus]]) |
+| seanmh-nexus | `version/nexus` | `npm run build` | `dist` | seanmh-nexus.pages.dev |
 
 ## Auto-Deploy
 
