@@ -22,15 +22,16 @@ Current glyphs:
 
 ### Nexus launcher
 
-Above the dial floats a separate **NEXUS** button — the manual entry point into the [[Nexus]] (the 3D portal world). On load it animates in as a liquid effect: a droplet pulls vertically up off the dial core (an SVG "goo" filter, `#nexus-goo`, merges a base puddle and a rising teardrop with a stretching neck that pinches off), then settles as a floating gradient pill that reads NEXUS with a periodic specular shine and a gentle bob.
+Above the dial floats a separate **NEXUS** button — the manual entry point into the [[Nexus]] (the 3D portal world). It's **revealed on hover**, not on page load: while the dial (or the pill itself) is hovered, focused, or tapped open, a liquid effect plays — a droplet pulls vertically up off the dial core (an SVG "goo" filter, `#nexus-goo`, merges a base puddle and a rising teardrop with a stretching neck that pinches off), then settles as a floating gradient pill that reads NEXUS with a specular shine and a gentle bob. Leaving the dial fades it back out.
 
 Key implementation details, all in `VersionSwitcher.astro`:
 
 - The launcher is a real `<a href="/?v=nexus">` link, deliberately rendered **outside** the dial's `overflow-hidden` nav so the droplet can escape upward.
+- **Trigger:** the inline script toggles a `.nexus-active` class on the launcher on `mouseenter`/`focusin` of the dial or the launcher (and on touch `.open`), and removes it on leave after a **220ms grace period** — that grace bridges the small gap between the dial and the floating pill so travelling up to click it doesn't drop and restart the animation. All entrance/float/shine animations live under `.nexus-active`; the base state is fully dormant. The pill fades back out via a CSS transition when the class is removed.
 - The goo layer (`.nexus-goo` + two `.nexus-blob`s) only performs the pull-away/snap, then fades out; a separate crisp `.nexus-pill` fades in as the readable button. Text is never inside the blurred filter.
 - The pill is nudged slightly right of the core (`left: calc(50% + 0.7rem)`) so the wider pill clears the viewport's left edge while the liquid still rises dead-center.
 - `pointer-events` are scoped so only the settled pill is interactive — the dial underneath stays fully clickable.
-- `prefers-reduced-motion: reduce` skips the liquid and shine entirely and just presents the pill above the dial. Keyboard focus shows a ring on the pill.
+- `prefers-reduced-motion: reduce` skips the liquid and shine entirely and just presents the pill above the dial while active. Keyboard focus shows a ring on the pill.
 
 Unlike the three dial options, Nexus is **not** a `versions`-array entry and **not** in the Worker's rotation — it's a one-way manual link. See [[Nexus]] for why.
 
