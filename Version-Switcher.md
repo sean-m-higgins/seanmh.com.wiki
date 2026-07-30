@@ -12,6 +12,15 @@ The switcher is a floating dial in the bottom-left corner:
 - The current version is highlighted with the accent color.
 - The dial uses a glass-blur backdrop and supports dark mode.
 
+### Findability
+
+Because the dial sits quietly in the corner, a few cues help visitors notice it's interactive:
+
+- **Livelier glow** — the `dial-glow` pulse keeps a faint base glow and pulses brighter, so the control never fully recedes.
+- **Shine sweep** — a `.dial-shine` gloss periodically sweeps across the core (clipped to its circle). It's white in dark theme; on the light theme the core is white, so the gleam is accent-tinted instead (`html:not(.dark) .dial-shine`) to stay visible.
+- **Attention nudge** — if the visitor hasn't hovered/focused/clicked the switcher (or the Nexus portal) within **7 seconds**, the script adds a `.nudge` class: radar-ping rings (`.dial-ping::before/::after`, a sibling kept outside the dial's `overflow-hidden` so they aren't clipped) expand out from behind the dial a few times, with a gentle press-me pulse on the core (`dial-nudge`). The first interaction cancels it, and it fires at most once per page load.
+- `prefers-reduced-motion: reduce` disables the shine, ping, and pulse.
+
 Current glyphs:
 
 | Version | Label | Glyph |
