@@ -1,6 +1,6 @@
 # Cloudflare Worker
 
-The Worker sits at the edge and routes requests to `seanmh.com` to one of the three rotation Cloudflare Pages origins (plus the manual-only [[Nexus]] origin). It also owns `/api/*` routes before any version proxying so API traffic never falls through to a Pages origin.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of the three rotation Cloudflare Pages origins (plus the manual-only [[Nexus]] and [[Halfpipe Game]] origins). It also owns `/api/*` routes (`/api/ask`, `/api/score`) before any version proxying so API traffic never falls through to a Pages origin.
 
 **Source:** `worker.js` on the `main` branch
 
@@ -26,9 +26,9 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 Two lists back this in `worker.js`:
 
 - `VERSIONS` — the three rotation origins (`a-scroll`, `b-card`, `c-terminal`) with weights. `pickVersion()` draws only from here, so a first-time visitor only ever lands on one of these three.
-- `ROUTABLE = [...VERSIONS, NEXUS]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` and a sticky `pv=nexus` cookie route to `seanmh-nexus.pages.dev`.
+- `ROUTABLE = [...VERSIONS, NEXUS, GAME]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` routes to `seanmh-nexus.pages.dev` and `?v=d-3d-game` to `seanmh-3d-game.pages.dev`, each with a sticky cookie.
 
-The [[Nexus]] is therefore reachable **only** by explicit `?v=nexus` (the switcher's NEXUS launcher) — never by random assignment. Its behavior (cookie stickiness, exclusion from rotation) is covered by `test/worker.test.js`.
+The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by explicit `?v=` — never by random assignment. Their behavior (cookie stickiness, exclusion from rotation) is covered by `test/worker.test.js`.
 
 ## Cookie
 
@@ -86,7 +86,7 @@ The terminal client treats non-401 API errors as recoverable and falls back to a
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Worker secret | Server-side Anthropic API key. Never exposed to the client. |
 | `ASK_SECRET` | Worker secret | Shared access secret gating the endpoint. Hand out to grant access; rotate to revoke. |
-| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting (also throttles brute-force guesses at the secret — it runs before the secret check), plus storage for the optional `server-context` value. |
+| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting (also throttles brute-force guesses at the secret — it runs before the secret check), storage for the optional `server-context` value, and the `/api/score` leaderboard (`hp:top`). |
 
 Current guardrails in `worker.js`:
 
@@ -98,6 +98,26 @@ Current guardrails in `worker.js`:
 - System prompt scopes answers to Sean and instructs the model not to invent facts beyond the provided context.
 
 > A near-identical reference implementation lives on `version/c-terminal` as an Astro route (`src/pages/api/ask.ts`). It is **shadowed at `seanmh.com`** because this front worker owns `/api/*`; it only answers when the c-terminal Pages origin is hit directly, and is what `astro dev` serves locally (via `.dev.vars`). Keep the two in sync when changing the contract.
+
+## `/api/score`
+
+The [[Halfpipe Game]]'s global top-10 leaderboard. Public (no secret — it stores three initials and a number, nothing else), backed by the same `ASK_RL` KV namespace under key `hp:top`: one small JSON list of `{ i: initials, s: score, t: epoch-ms }`.
+
+### Requests
+
+- `GET /api/score` → `{ "top": [{ "i": "SMH", "s": 12345, "t": ... }] }` — degrades to `{ "top": [] }` when KV isn't bound, so the client simply hides the board.
+- `POST /api/score` with `{ "initials": "SMH", "score": 12345, "run": { "dur": 78, "landings": 12 } }` → `{ "top": [...], "rank": 4 }` (`rank: null` when the score doesn't make the cut; the list holds ten).
+
+### Guardrails
+
+Anti-forgery is proportionate, not perfect — the goal is making cheating more effort than playing:
+
+- **Validation:** initials must match `[A-Z0-9]{1,3}` (lowercase is upcased); score must be a positive integer ≤ 5,000,000. Violations → `400`.
+- **Plausibility ceiling** (→ `422`): derived from the game's own scoring math. One trick tops out around 9k points, tricks land at most every ~3s, and the chain grows by 1 per landing — so a run with `n` landings can't beat `9000 × n(n+1)/2`, and `n` itself is bounded by the claimed duration (`5s ≤ dur ≤ 600s`, `landings ≤ dur/3`).
+- **Rate limit:** 30 submissions per IP per hour, via the same KV counter pattern as `/api/ask` (`isRateLimited` is shared, per-route key prefixes `ask:`/`score:`). → `429`.
+- **No KV binding:** `POST` → `503`, `GET` → empty list; the game hides the panel rather than breaking.
+
+All `/api/score` behavior (degradation, validation, ranking/capping, rate limiting) is covered by `test/worker.test.js`.
 
 ## Caching
 

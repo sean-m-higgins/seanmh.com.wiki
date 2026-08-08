@@ -6,9 +6,9 @@
 |---------|------|------|
 | Cloudflare DNS | Nameservers for seanmh.com | Free |
 | Cloudflare Pages (x3) | Static hosting for each version | Free (unlimited bandwidth, 500 builds/mo) |
-| Cloudflare Workers | Edge routing, version assignment, `/api/ask` | Free (100k requests/day) |
+| Cloudflare Workers | Edge routing, version assignment, `/api/ask`, `/api/score` | Free (100k requests/day) |
 | Cloudflare Email Routing | Email forwarding for @seanmh.com | Free |
-| Workers KV | Optional `ASK_RL` rate-limit storage for `/api/ask` | Free tier |
+| Workers KV | `ASK_RL` namespace: rate limiting, `/api/ask` server context, `/api/score` leaderboard | Free tier |
 | Anthropic API | Optional terminal `ask` answers streamed from Worker | Usage-based |
 | GitHub | Source repo (`sean-m-higgins/seanmh.com`) | Free |
 
@@ -32,7 +32,7 @@ The actual A IPs are never reached — the Worker intercepts all requests at the
 1. Browser requests seanmh.com
 2. Cloudflare DNS resolves (proxied)
 3. Cloudflare Worker intercepts (route: seanmh.com/*)
-4. If path starts with /api/, Worker handles it directly (currently /api/ask)
+4. If path starts with /api/, Worker handles it directly (/api/ask, /api/score)
 5. Otherwise Worker checks for ?v= param or pv cookie
 6. If neither: randomly pick version, set cookie
 7. Fetch from chosen origin (e.g. seanmh-scroll.pages.dev)

@@ -10,6 +10,7 @@ Three Cloudflare Pages projects are connected to the same GitHub repo, each watc
 | seanmh-card | `version/b-card` | `npm run build` | `dist` | seanmh-card.pages.dev |
 | seanmh-terminal | `version/c-terminal` | `npm run build` | `dist` | seanmh-terminal.pages.dev |
 | seanmh-nexus | `version/nexus` | `npm run build` | `dist` | seanmh-nexus.pages.dev |
+| seanmh-3d-game | `version/d-3d-game` | `npm run build` | `dist` | seanmh-3d-game.pages.dev — **not yet created**; the Worker already routes `?v=d-3d-game` to this origin (see [[Halfpipe Game]]) |
 
 ## Auto-Deploy
 

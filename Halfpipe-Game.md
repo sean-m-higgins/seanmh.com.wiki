@@ -1,0 +1,92 @@
+# Halfpipe Game (d-3d-game)
+
+`version/d-3d-game` is a fifth, standalone portfolio version — and the first that isn't a portfolio at all. It's an arcade snowboard halfpipe game: pump the transitions to build speed, launch off the lip, spin and grab in the air, land clean to chain a multiplier, and chase a high score before the run clock bleeds out. The only portfolio content on the page is a corner link back to [[Nexus]] and the other versions.
+
+Like [[Nexus]] and [[Card Background]] it's built on [three.js](https://threejs.org), but here the canvas is a full game simulation, not a scene or a background. The full build spec (concept selection, rejected alternatives, phases) lives on the branch as `version-d-3d-game.html`.
+
+> **Deployment status: built, not yet live.**
+> - Game code is committed on `version/d-3d-game`; `astro check` and `npm run build` pass.
+> - Worker routing (`?v=d-3d-game`) and the `/api/score` leaderboard endpoint are committed on `main` but need an `npx wrangler deploy`.
+> - The Cloudflare Pages project **`seanmh-3d-game`** does not exist yet (see [[Cloudflare Pages]] → Setup).
+> - The [[Version Switcher]] glyph (suggested `△`) is not yet added — that's a five-branch cherry-pick, same procedure as the NEXUS launcher.
+>
+> **Routing decision:** same posture as the Nexus. `d-3d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so `pickVersion()` never assigns it to a first-time visitor — a game is a bad thing to hand a recruiter unannounced. See [[Cloudflare Worker]].
+
+The `d-3d-` prefix is deliberate: it leaves room for a future 2D game version (e.g. `e-2d-game`, dev-proxy port 4326 by convention).
+
+## The Game
+
+**Loop:** title → one line of instruction → drop in → ride until the clock runs out → score, personal best, delta → `R` (or tap) to restart instantly. No menu between a death and the next run.
+
+**Controls:** `←`/`→` (or `A`/`D`) steer on the snow and spin in the air. `Space` pumps through the transitions and grabs in the air — same key, different context — and you must **release it before landing** to land clean. On touch: drag to steer/spin, hold the on-screen PUMP button.
+
+**Failure:** the run clock starts at 40s and only clean landings extend it (+2.2s, capped at 60s). Cautious straight airs score almost nothing, so playing safe loses slowly — the design's core rule.
+
+**The compounding loop** (the reason this concept won in the plan): every clean landing banks a small speed boost, more speed means more air, more air means more rotation *and* a tighter landing window. The game escalates exactly as fast as the player improves — no difficulty variable anywhere. Bails self-correct: you lose speed, which lowers the next air, which widens the window and lets you recover.
+
+**Scoring:**
+
+```
+trick = (rotation° × grab_bonus + 60) × air_time
+run   = Σ tricks × landing_chain     (chain +1 per clean landing, resets on bail)
+```
+
+Rotation scores continuously (a 630 beats a 540 with no authored trick list). Landings resolve as **clean** (within 32° of a flat board), **sketchy** (within 65°, 0.4× points, chain preserved but not grown), or **bail** — over-rotation, holding the grab into the snow, or hucking to flat.
+
+## Physics Model
+
+All gameplay lives in the pipe's 2D cross-section (the pipe is uniform along z; down-pipe motion is purely decorative). The surface is parametrized by signed arc-length `s` from the pipe center: flat bottom → circular transition (radius 5) → short vert → lip at ±(`S_LIP`). On the surface the sim integrates gravity along the slope, drag, pump acceleration (only effective in the curved transition, capped at speed 30), and steering. Passing the lip while moving outward launches the rider into ballistic air with a slight inward drift so they land back on the wall; landing projects air velocity onto the surface tangent, so landing high on the wall keeps speed and landing low bleeds it — the risk/reward is physical, not scripted.
+
+Simulation runs at a fixed 120 Hz step decoupled from render, is fully deterministic (no physics engine, no randomness — the seeded PRNG only drives cosmetic decor, re-seeded daily), and pauses when the tab is hidden.
+
+## Files
+
+| File | Role |
+|---|---|
+| `src/pages/index.astro` | Shell: canvas + HUD + screens, minimal |
+| `src/layouts/GameLayout.astro` | Fullscreen dark layout (no nav/footer); `BaseLayout` untouched for 404 |
+| `src/components/GameCanvas.astro` | Canvas, WebGL-fallback card, and the bootstrap that lazy-loads the game chunk behind the start button |
+| `src/components/StartScreen.astro`, `Hud.astro`, `GameOver.astro` | DOM screens/HUD (the canvas draws the world; HTML draws everything you read) |
+| `src/scripts/game/main.ts` | Game loop, phase dispatch, scoring/clock wiring, restart |
+| `src/scripts/game/pipe.ts` | Cross-section math + constants |
+| `src/scripts/game/rider.ts`, `air.ts` | Surface physics + launch; air physics, spin/grab, landing resolution |
+| `src/scripts/game/scoring.ts`, `state.ts`, `tuning.ts` | Trick valuation; run state; **every feel-critical number in one file** |
+| `src/scripts/game/scene.ts` | three.js world: pipe mesh, coping, decor, snowfall, rider, camera |
+| `src/scripts/game/input.ts`, `hud.ts`, `storage.ts`, `rng.ts` | Keyboard+touch input, DOM binding, localStorage bests, seeded PRNG |
+| `src/scripts/game/leaderboard.ts` | `/api/score` client + game-over panel logic |
+
+In dev builds `window.__hp` exposes `st()` (live run state), `input`, and `debug.{scene,camera,renderer}` for scripted playtesting.
+
+## Look
+
+Night superpipe under floodlights, kept inside the site's design system: cool desaturated snow, `#0b0d1a` sky, and the accent indigo `#6366f1` as the only saturated colour (coping glow, board, HUD accents). All geometry is code-generated low-poly flat-shaded — no models, no textures, no shadow maps. Fog is deliberately a touch *lighter* than the sky so the pipe corridor fades into a horizon haze instead of a dark pit.
+
+## Leaderboard
+
+Local-first: `localStorage` holds the personal best, today's best, and recent runs; the HUD shows a live progress bar toward the personal best and the game-over screen shows the delta ("403 short of your best").
+
+Global: the game-over screen shows a **global top 10** backed by `POST/GET /api/score` on the router Worker (Workers KV, one small JSON list). The panel only appears when the endpoint answers, so `.pages.dev` direct access and local dev just hide it. If the score makes the cut, a 3-character initials form appears; initials are remembered. Anti-forgery is proportionate (validation, per-IP rate limit, a plausibility ceiling derived from the game's own scoring math) — see [[Cloudflare Worker]] → `/api/score`.
+
+## Fallbacks and Accessibility
+
+- **No WebGL / context lost:** a card with links to the other versions — never a blank canvas.
+- **Keyboard-complete**; the game is opt-in behind the start button (nothing auto-plays), and `prefers-reduced-motion` additionally disables screen shake, FOV pump, snowfall, and popup animation.
+- Typing in the leaderboard initials field is guarded from the game's key handlers (R/Space won't restart or pump).
+- Real `<title>`/meta description, and a persistent corner link back to the portfolio.
+
+## Performance
+
+Budgets from the plan, all met: **~1 KB gz** shell script (the game chunk is dynamically imported behind DROP IN), **~137 KB gz** game chunk (tree-shaken three + game, budget was 250 KB), ~25 draw calls, fixed object count (a halfpipe needs no streaming or pooling — that's why it beat the endless-descent concept on cost). `antialias: false`, DPR capped (2 desktop / 1.5 coarse), rAF paused on `document.hidden`.
+
+## Local Development
+
+```bash
+cd ../wt/d-game   # worktree dir name predates the rename; branch is version/d-3d-game
+npm install       # Node ≥ 22
+npm run dev       # localhost:4321
+npm run check     # astro check — the type gate
+```
+
+For the [[Version Switcher]]/proxy flow, the dev proxy maps `d-3d-game` to port 4324 (`npm run preview -- --port 4324`). See [[Development]].
+
+Feel-tuning lives in `src/scripts/game/tuning.ts` — the plan's P3 phase ("tuning is where the game is actually made") is deliberately still open; the current numbers are a first playable pass.

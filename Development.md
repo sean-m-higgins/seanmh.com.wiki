@@ -64,7 +64,11 @@ The `ask <question>` command can be tested locally without Cloudflare secrets: `
    a-scroll:   npm run preview -- --port 4321
    b-card:     npm run preview -- --port 4322
    c-terminal: npm run preview -- --port 4323
+   d-3d-game:  npm run preview -- --port 4324
+   nexus:      npm run preview -- --port 4325
    ```
+
+   The rotation versions are randomly assigned as in production; `d-3d-game` and `nexus` are manual-only (`?v=` or cookie), mirroring the Worker's `ROUTABLE` list.
 
 2. Start the proxy (Node 18+ required — it uses the built-in `fetch`; the repo pins Node 20 via `.nvmrc`):
 

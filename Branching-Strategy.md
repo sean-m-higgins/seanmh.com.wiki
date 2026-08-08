@@ -10,6 +10,7 @@
 | `version/b-card` | Single-viewport digital business card | seanmh-card.pages.dev |
 | `version/c-terminal` | Terminal/CLI-themed portfolio | seanmh-terminal.pages.dev |
 | `version/nexus` | 3D portal entry world (see [[Nexus]]) | seanmh-nexus.pages.dev — reachable only via `/?v=nexus` (the switcher's NEXUS launcher); intentionally not in the `VERSIONS` rotation |
+| `version/d-3d-game` | Arcade snowboard halfpipe game (see [[Halfpipe Game]]) | seanmh-3d-game.pages.dev (Pages project not yet created) — reachable only via `/?v=d-3d-game`; intentionally not in the `VERSIONS` rotation |
 
 ## Content Contract
 

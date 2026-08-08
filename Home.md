@@ -1,6 +1,6 @@
 # seanmh.com Wiki
 
-seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. A fourth, standalone version — [[Nexus]], a 3D portal entry world — exists on its own branch but is not yet wired into the Worker's rotation.
+seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Two further standalone versions live outside the rotation, reachable only by explicit `?v=`: [[Nexus]], a 3D portal entry world (live), and the [[Halfpipe Game]], an arcade snowboard game (built, not yet deployed).
 
 ```
 Visitor → seanmh.com (Cloudflare DNS)
@@ -27,3 +27,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Terminal Command Engine]] — Interactive prompt, command registry, history, completion, generated `git log`, and `ask`
 - [[Terminal Window Controls]] — Functional close / minimize / maximize buttons on `version/c-terminal`
 - [[Nexus]] — 3D portal entry world (three.js) on `version/nexus`; each other version is a portal, not yet wired into rotation
+- [[Halfpipe Game]] — arcade snowboard halfpipe game (three.js) on `version/d-3d-game`; global KV leaderboard via `/api/score`; manual-only like Nexus
