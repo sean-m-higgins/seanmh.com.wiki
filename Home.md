@@ -1,6 +1,6 @@
 # seanmh.com Wiki
 
-seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Two further standalone versions live outside the rotation, reachable only by explicit `?v=`: [[Nexus]], a 3D portal entry world (live), and the [[Halfpipe Game]], an arcade snowboard game (live on its Pages origin; `seanmh.com` routing pending a Worker deploy).
+seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Two further standalone versions live outside the rotation, reachable only by explicit `?v=`: [[Nexus]], a 3D portal entry world, and the [[Halfpipe Game]], an arcade snowboard game — both live.
 
 ```
 Visitor → seanmh.com (Cloudflare DNS)

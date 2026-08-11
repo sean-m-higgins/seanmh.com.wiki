@@ -4,10 +4,9 @@
 
 Like [[Nexus]] and [[Card Background]] it's built on [three.js](https://threejs.org), but here the canvas is a full game simulation, not a scene or a background. The full build spec (concept selection, rejected alternatives, phases) lives on the branch as `version-d-3d-game.html`.
 
-> **Deployment status: Pages origin live, Worker routing pending.**
+> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=d-3d-game` proxies to the game (`X-Portfolio-Version: d-3d-game`), the sticky cookie works, rotation still draws only a/b/c, and `GET /api/score` answers from the deployed Worker.
 > - The **`seanmh-3d-game`** Pages project is git-connected to `version/d-3d-game` and serving [seanmh-3d-game.pages.dev](https://seanmh-3d-game.pages.dev) (created via the Cloudflare API, mirroring the other projects' config; auto-deploys on push).
-> - Worker routing (`?v=d-3d-game`) and the `/api/score` leaderboard endpoint are committed on `main` but still need an `npx wrangler deploy` — until then, `seanmh.com/?v=d-3d-game` falls through to the normal rotation and the leaderboard panel stays hidden.
-> - The [[Version Switcher]] glyph (suggested `△`) is not yet added — that's a five-branch cherry-pick, same procedure as the NEXUS launcher.
+> - The one remaining wiring item: the [[Version Switcher]] glyph (suggested `△`) is not yet added — that's a five-branch cherry-pick, same procedure as the NEXUS launcher. Until then the game has no in-page entry point; it's reachable only by typing the `?v=` URL.
 >
 > **Routing decision:** same posture as the Nexus. `d-3d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so `pickVersion()` never assigns it to a first-time visitor — a game is a bad thing to hand a recruiter unannounced. See [[Cloudflare Worker]].
 
