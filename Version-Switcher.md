@@ -7,7 +7,7 @@ Each version branch includes a shared `VersionSwitcher.astro` component that let
 The switcher is a floating dial in the bottom-left corner:
 
 - A compact circular core shows the current version glyph.
-- Hover/focus expands the dial to reveal **Scroll**, **Card**, and **Terminal** options.
+- Hover/focus expands the dial to reveal **Scroll**, **Card**, **Terminal**, and **Game** options.
 - Tapping the core toggles the dial open on touch devices.
 - The current version is highlighted with the accent color.
 - The dial uses a glass-blur backdrop and supports dark mode.
@@ -28,6 +28,11 @@ Current glyphs:
 | `a-scroll` | Scroll | `∿` |
 | `b-card` | Card | `▣` |
 | `c-terminal` | Terminal | `❯` |
+| `d-3d-game` | Game | `△` |
+
+The open dial's `max-width` is `24rem` to fit the fourth pill (it was `18rem` for three).
+
+The **Game** entry is the one dial option that is not a rotation version: the Worker will never assign it randomly, but it's an explicit visitor choice, so it belongs in the dial the way the other versions do. It's also the [[Halfpipe Game]]'s only in-page entry point. Note the game's own page does **not** render the dial — like [[Nexus]], it has its own corner links out — so the pill is a one-way trip in, exactly like the Nexus portal.
 
 ### Nexus launcher
 
@@ -41,7 +46,7 @@ Key implementation details, all in `VersionSwitcher.astro`:
 - `pointer-events` are scoped so only the portal is interactive — the dial underneath stays fully clickable.
 - `prefers-reduced-motion: reduce` skips the liquid and the swirl/bob and just presents the (static) portal above the dial while active. Keyboard focus shows a ring on the portal.
 
-Unlike the three dial options, Nexus is **not** a `versions`-array entry and **not** in the Worker's rotation — it's a one-way manual link. See [[Nexus]] for why.
+Unlike the dial options, Nexus is **not** a `versions`-array entry and **not** in the Worker's rotation — it's a one-way manual link. See [[Nexus]] for why. (The Game pill *is* a `versions` entry but is likewise out of rotation — see the glyph table above.)
 
 ## Location Per Branch
 
@@ -114,6 +119,7 @@ The dial script reads this to know the current page when storing transition stat
 Treat the switcher kit as shared infrastructure:
 
 1. Update `src/components/VersionSwitcher.astro` and/or `src/styles/transitions.css` on the `content` branch when possible.
-2. Cherry-pick the change to `version/a-scroll`, `version/b-card`, and `version/c-terminal`.
-3. Verify the copies remain byte-identical across branches.
-4. If adding a new version, update the Worker's `VERSIONS` array, the dial's `versions` array on every branch, and any transition CSS/types needed for the new version.
+2. Cherry-pick that one commit to `version/a-scroll`, `version/b-card`, `version/c-terminal`, and `version/d-3d-game`. `version/nexus` is a judgement call: it keeps the files but never imports them and its switcher copy has already diverged, so pick onto it only when the change is worth the merge (the `△` commit applied cleanly and was taken).
+3. Run `node scripts/check-shared.mjs` from the `main` checkout — it enforces byte-identity across the four branches in step 2 and requires a worktree per branch.
+4. Build each branch you touched; the switcher is shared, so a break is a break everywhere.
+5. If adding a new version, update the Worker's `ROUTABLE`/`VERSIONS` arrays, `scripts/dev-proxy.mjs`, the dial's `versions` array *and* its `Props` union, the open dial's `max-width` if the pill count grew, and a `to-<name>` transition flavour in `transitions.css`.
