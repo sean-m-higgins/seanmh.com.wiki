@@ -4,10 +4,10 @@
 
 Where the halfpipe is three.js, this one is deliberately **plain Canvas 2D with DOM overlays** — no three.js, no bitmap assets, no models. It is the companion piece the `d-3d-` prefix was reserving room for. The full build spec lives on `main` as `plans/version-e-2d-game-plan.txt`.
 
-> **Deployment status: not live yet.** One step remains.
-> - **The Worker is deployed and correct.** `GET /api/score/boxing` answers `{"top":[]}` on production, and `?v=e-2d-game` resolves to the right origin.
-> - **The `seanmh-2d-game` Pages project does not exist yet.** Until it does, `seanmh.com/?v=e-2d-game` returns **530** (origin DNS error) because the Worker is proxying to a hostname that doesn't resolve. Create it git-connected to `version/e-2d-game` — see [[Cloudflare Pages]].
-> - The branch is pushed and builds clean (`astro check` 0 errors, 14 tests passing).
+> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=e-2d-game` returns `200` with `X-Portfolio-Version: e-2d-game`, the sticky `pv` cookie carries the version on a subsequent cookieless-URL visit, document responses come back `private, no-store`, and rotation still draws only a/b/c (12 cookieless hits → a-scroll/b-card/c-terminal only).
+> - The **`seanmh-2d-game`** Pages project is git-connected to `version/e-2d-game` and serving [seanmh-2d-game.pages.dev](https://seanmh-2d-game.pages.dev); auto-deploys on push.
+> - `GET /api/score/boxing` answers `{"top":[]}` from the deployed Worker, isolated from the halfpipe's `/api/score`.
+> - The deployed `_astro` bundles are byte-identical to a local build of the branch tip, and the shipped game chunk carries the warmup tuning, the safe-area probe, and the cached halftone.
 >
 > **Routing decision:** same posture as [[Nexus]] and the [[Halfpipe Game]]. `e-2d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so `pickVersion()` never hands it to a first-time visitor. See [[Cloudflare Worker]].
 

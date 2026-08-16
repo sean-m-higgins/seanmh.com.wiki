@@ -28,8 +28,6 @@ Two lists back this in `worker.js`:
 - `VERSIONS` — the three rotation origins (`a-scroll`, `b-card`, `c-terminal`) with weights. `pickVersion()` draws only from here, so a first-time visitor only ever lands on one of these three.
 - `ROUTABLE = [...VERSIONS, NEXUS, GAME, GAME_2D]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` routes to `seanmh-nexus.pages.dev`, `?v=d-3d-game` to `seanmh-3d-game.pages.dev`, and `?v=e-2d-game` to `seanmh-2d-game.pages.dev`, each with a sticky cookie.
 
-  > `e-2d-game` routes correctly but its Pages origin **does not exist yet**, so it currently returns `530`. See [[Counter Game]].
-
 The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by explicit `?v=` — never by random assignment. Their behavior (cookie stickiness, exclusion from rotation) is covered by `test/worker.test.js`.
 
 ## Cookie

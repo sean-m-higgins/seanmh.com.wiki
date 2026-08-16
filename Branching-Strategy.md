@@ -11,7 +11,7 @@
 | `version/c-terminal` | Terminal/CLI-themed portfolio | seanmh-terminal.pages.dev |
 | `version/nexus` | 3D portal entry world (see [[Nexus]]) | seanmh-nexus.pages.dev — reachable only via `/?v=nexus` (the switcher's NEXUS launcher); intentionally not in the `VERSIONS` rotation |
 | `version/d-3d-game` | Arcade snowboard halfpipe game (see [[Halfpipe Game]]) | seanmh-3d-game.pages.dev — reachable only via `/?v=d-3d-game`; intentionally not in the `VERSIONS` rotation |
-| `version/e-2d-game` | 2D boxing score-attack game (see [[Counter Game]]) | seanmh-2d-game.pages.dev — **Pages project not yet created**; reachable only via `/?v=e-2d-game`; intentionally not in the `VERSIONS` rotation |
+| `version/e-2d-game` | 2D boxing score-attack game (see [[Counter Game]]) | seanmh-2d-game.pages.dev — reachable only via `/?v=e-2d-game`; intentionally not in the `VERSIONS` rotation |
 
 ## Content Contract
 
@@ -89,4 +89,4 @@ Then in Cloudflare:
 2. Add the new version to the `VERSIONS` array in `worker.js`
 3. Add it to the `VersionSwitcher.astro` component on all branches
 
-`version/nexus` (see [[Nexus]]) is a deliberate exception to steps 2–3: it's a manual entry point, not a rotation option, so it will **not** go in the `VERSIONS` array. The plan is a switcher button/link instead of a `VersionSwitcher.astro` rotation entry. Step 1 (the Pages project) is still pending — see [[Nexus]] for the remaining setup checklist.
+`version/nexus` (see [[Nexus]]), `version/d-3d-game` (see [[Halfpipe Game]]) and `version/e-2d-game` (see [[Counter Game]]) are deliberate exceptions to steps 2–3: they are manual entry points, not rotation options, so they do **not** go in the `VERSIONS` array — only in `ROUTABLE`. All three are live, each reached by an explicit link rather than a `VersionSwitcher.astro` rotation entry.

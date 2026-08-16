@@ -1,6 +1,6 @@
 # seanmh.com Wiki
 
-seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Three further standalone versions live outside the rotation, reachable only by explicit `?v=`: [[Nexus]], a 3D portal entry world, the [[Halfpipe Game]], an arcade snowboard game (both live), and the [[Counter Game]], a 2D boxing game (Worker routing deployed; its Pages project is not yet created).
+seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain, with visitors randomly assigned a version on first visit. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Three further standalone versions live outside the rotation, reachable only by explicit `?v=`: [[Nexus]], a 3D portal entry world, the [[Halfpipe Game]], an arcade snowboard game (both live), and the [[Counter Game]], a 2D boxing game — all three live.
 
 ```
 Visitor → seanmh.com (Cloudflare DNS)
@@ -28,4 +28,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Terminal Window Controls]] — Functional close / minimize / maximize buttons on `version/c-terminal`
 - [[Nexus]] — 3D portal entry world (three.js) on `version/nexus`; each other version is a portal, not yet wired into rotation
 - [[Halfpipe Game]] — arcade snowboard halfpipe game (three.js) on `version/d-3d-game`; global KV leaderboard via `/api/score`; manual-only like Nexus
-- [[Counter Game]] — 2D boxing score-attack game (Canvas 2D, no three.js) on `version/e-2d-game`; separate KV leaderboard via `/api/score/boxing`; manual-only; **Pages project still pending**
+- [[Counter Game]] — 2D boxing score-attack game (Canvas 2D, no three.js) on `version/e-2d-game`; separate KV leaderboard via `/api/score/boxing`; manual-only like Nexus
