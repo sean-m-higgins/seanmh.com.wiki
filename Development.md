@@ -66,6 +66,7 @@ The `ask <question>` command can be tested locally without Cloudflare secrets: `
    c-terminal: npm run preview -- --port 4323
    d-3d-game:  npm run preview -- --port 4324
    nexus:      npm run preview -- --port 4325
+   e-2d-game:  npm run preview -- --port 4326
    ```
 
    The rotation versions are randomly assigned as in production; `d-3d-game` and `nexus` are manual-only (`?v=` or cookie), mirroring the Worker's `ROUTABLE` list.

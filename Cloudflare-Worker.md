@@ -1,6 +1,6 @@
 # Cloudflare Worker
 
-The Worker sits at the edge and routes requests to `seanmh.com` to one of the three rotation Cloudflare Pages origins (plus the manual-only [[Nexus]] and [[Halfpipe Game]] origins). It also owns `/api/*` routes (`/api/ask`, `/api/score`) before any version proxying so API traffic never falls through to a Pages origin.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of the three rotation Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). It also owns `/api/*` routes (`/api/ask`, `/api/score`, `/api/score/boxing`) before any version proxying so API traffic never falls through to a Pages origin.
 
 **Source:** `worker.js` on the `main` branch
 
@@ -26,7 +26,9 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 Two lists back this in `worker.js`:
 
 - `VERSIONS` — the three rotation origins (`a-scroll`, `b-card`, `c-terminal`) with weights. `pickVersion()` draws only from here, so a first-time visitor only ever lands on one of these three.
-- `ROUTABLE = [...VERSIONS, NEXUS, GAME]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` routes to `seanmh-nexus.pages.dev` and `?v=d-3d-game` to `seanmh-3d-game.pages.dev`, each with a sticky cookie.
+- `ROUTABLE = [...VERSIONS, NEXUS, GAME, GAME_2D]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` routes to `seanmh-nexus.pages.dev`, `?v=d-3d-game` to `seanmh-3d-game.pages.dev`, and `?v=e-2d-game` to `seanmh-2d-game.pages.dev`, each with a sticky cookie.
+
+  > `e-2d-game` routes correctly but its Pages origin **does not exist yet**, so it currently returns `530`. See [[Counter Game]].
 
 The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by explicit `?v=` — never by random assignment. Their behavior (cookie stickiness, exclusion from rotation) is covered by `test/worker.test.js`.
 
@@ -86,7 +88,7 @@ The terminal client treats non-401 API errors as recoverable and falls back to a
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Worker secret | Server-side Anthropic API key. Never exposed to the client. |
 | `ASK_SECRET` | Worker secret | Shared access secret gating the endpoint. Hand out to grant access; rotate to revoke. |
-| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting (also throttles brute-force guesses at the secret — it runs before the secret check), storage for the optional `server-context` value, and the `/api/score` leaderboard (`hp:top`). |
+| `ASK_RL` | Workers KV namespace | Best-effort per-IP rate limiting (also throttles brute-force guesses at the secret — it runs before the secret check), storage for the optional `server-context` value, and both leaderboards: `/api/score` (`hp:top`) and `/api/score/boxing` (`bx:top`). One namespace, separate keys. |
 
 Current guardrails in `worker.js`:
 
@@ -118,6 +120,27 @@ Anti-forgery is proportionate, not perfect — the goal is making cheating more 
 - **No KV binding:** `POST` → `503`, `GET` → empty list; the game hides the panel rather than breaking.
 
 All `/api/score` behavior (degradation, validation, ranking/capping, rate limiting) is covered by `test/worker.test.js`.
+
+## `/api/score/boxing`
+
+The [[Counter Game]]'s global top-10, kept deliberately **separate** from `/api/score` rather than sharing it: its own `bx:top` KV key, its own `score:boxing:` rate-limit prefix, and its own plausibility ceiling derived from the boxing scoring formula. Neither game can write onto the other's board or exhaust the other's limit.
+
+`readTopList(env, key)` is shared between the two, which is the only coupling.
+
+### Requests
+
+- `GET /api/score/boxing` → `{ "top": [...] }`, same shape and same empty-list degradation as `/api/score`.
+- `POST /api/score/boxing` with `{ "initials": "SMH", "score": 12345, "run": { "dur": 84, "counters": 107, "maxChain": 61, "hits": 3 } }` → `{ "top": [...], "rank": 4 }`.
+
+### Guardrails
+
+- **Validation:** same initials and score rules as `/api/score`.
+- **Plausibility ceiling** (→ `422`): a single counter tops out at `100 × 1.5 perfect × 4× chain = 600`, so a run cannot beat `600 × counters`. The run stats must also be internally consistent — `5s ≤ dur ≤ 300s`, at most 4 counters/sec, `maxChain ≤ counters`, and `hits ≤ dur × 2`.
+- **Rate limit / no KV:** identical behavior to `/api/score`.
+
+> The `dur ≤ 300s` ceiling is load-bearing on the game side: the client's drain ramp is tuned so every bout, even a flawless one, ends well inside it. If that tuning changes, this bound has to be rechecked or good runs will silently `422`. See [[Counter Game]] → Difficulty.
+
+Covered by `test/worker.test.js` (board isolation, run-stat validation, ranking, independent rate limiting, KV degradation).
 
 ## Caching
 

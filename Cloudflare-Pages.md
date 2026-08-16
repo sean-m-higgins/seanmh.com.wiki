@@ -11,6 +11,20 @@ Three Cloudflare Pages projects are connected to the same GitHub repo, each watc
 | seanmh-terminal | `version/c-terminal` | `npm run build` | `dist` | seanmh-terminal.pages.dev |
 | seanmh-nexus | `version/nexus` | `npm run build` | `dist` | seanmh-nexus.pages.dev |
 | seanmh-3d-game | `version/d-3d-game` | `npm run build` | `dist` | seanmh-3d-game.pages.dev (see [[Halfpipe Game]]; created via the Cloudflare API rather than the dashboard — same git-connected config as the others) |
+| **seanmh-2d-game** | `version/e-2d-game` | `npm run build` | `dist` | **not created yet** — see [[Counter Game]] |
+
+## Pending: seanmh-2d-game
+
+The Worker already routes `?v=e-2d-game` to `seanmh-2d-game.pages.dev`, but that project does not exist, so the route currently returns **530** (origin DNS error). Creating it with the config in the table above is the only remaining step to make the [[Counter Game]] live.
+
+The project name must match exactly — `worker.js` hardcodes the origin. The branch carries `.nvmrc` (22.12.0), so Pages selects the right Node automatically. Note that `wrangler pages project create` only produces *direct-upload* projects; a git-connected project has to come from the dashboard or the Cloudflare API (which is how `seanmh-3d-game` was made).
+
+Verify once the first build finishes:
+
+```bash
+curl -sI "https://seanmh.com/?v=e-2d-game" | grep -iE "http/|x-portfolio-version"
+# want: 200 and x-portfolio-version: e-2d-game
+```
 
 ## Auto-Deploy
 

@@ -11,6 +11,7 @@
 | `version/c-terminal` | Terminal/CLI-themed portfolio | seanmh-terminal.pages.dev |
 | `version/nexus` | 3D portal entry world (see [[Nexus]]) | seanmh-nexus.pages.dev — reachable only via `/?v=nexus` (the switcher's NEXUS launcher); intentionally not in the `VERSIONS` rotation |
 | `version/d-3d-game` | Arcade snowboard halfpipe game (see [[Halfpipe Game]]) | seanmh-3d-game.pages.dev — reachable only via `/?v=d-3d-game`; intentionally not in the `VERSIONS` rotation |
+| `version/e-2d-game` | 2D boxing score-attack game (see [[Counter Game]]) | seanmh-2d-game.pages.dev — **Pages project not yet created**; reachable only via `/?v=e-2d-game`; intentionally not in the `VERSIONS` rotation |
 
 ## Content Contract
 
@@ -26,6 +27,8 @@ src/assets/images/           # shared images (headshot, etc.)
 These files are the **content contract** — meant to stay identical across all version branches, plus the shared switcher kit (`src/components/VersionSwitcher.astro`, `src/styles/transitions.css`). `scripts/check-shared.mjs` on `main` enforces this across `version/a-scroll`, `version/b-card`, `version/c-terminal`, and `version/d-3d-game` (it needs a worktree per branch). `version/nexus` is excluded — see its exception below. `projects.ts` was added for the interactive terminal command engine, but should remain shared so future visual versions can reuse the same project metadata.
 
 > **Exception — `version/a-scroll` has diverged.** The scroll version now expands `experience.ts` (`description: string` → `highlights: string[]` for multi-bullet roles) and adds an a-scroll-only `src/content/about.ts` (`currentFocus`, `differentiators`, `testimonials`). `b-card` / `c-terminal` keep the original single-`description` shape. Re-syncing this content to other versions is a **manual port, not a cherry-pick**. See [[Scroll Experience]].
+
+> **Gap — `version/e-2d-game` is out of contract.** It was branched before `2b7fd0b` ("Add the game to the universe dial"), so its `VersionSwitcher.astro` and `transitions.css` are one commit behind `content` and every other version branch. Like [[Nexus]] and `d-3d-game` it never imports the dial, so nothing is visibly broken — but it is not in `check-shared.mjs`'s enforced list either. To close it: cherry-pick `2b7fd0b` into the branch and add `version/e-2d-game` to the list in `scripts/check-shared.mjs`. See [[Counter Game]].
 
 > **Exception — `version/nexus` doesn't use the switcher kit.** It keeps `src/components/VersionSwitcher.astro` and `src/styles/transitions.css` in the tree (inherited from `content`) but never imports them — the page has no header/footer chrome and no dial; the 3D portals themselves are the switcher. See [[Nexus]].
 

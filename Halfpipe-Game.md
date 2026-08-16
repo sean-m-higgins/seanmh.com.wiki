@@ -10,7 +10,7 @@ Like [[Nexus]] and [[Card Background]] it's built on [three.js](https://threejs.
 >
 > **Routing decision:** same posture as the Nexus. `d-3d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so `pickVersion()` never assigns it to a first-time visitor — a game is a bad thing to hand a recruiter unannounced. See [[Cloudflare Worker]].
 
-The `d-3d-` prefix is deliberate: it leaves room for a future 2D game version (e.g. `e-2d-game`, dev-proxy port 4326 by convention).
+The `d-3d-` prefix is deliberate: it left room for a 2D game version, which now exists — see [[Counter Game]] (`version/e-2d-game`, dev-proxy port 4326).
 
 ## The Game
 
@@ -59,7 +59,7 @@ In dev builds `window.__hp` exposes `st()` (live run state), `input`, and `debug
 
 The game sits in the [[Version Switcher]] dial as **`△` Game** on `a-scroll`, `b-card`, and `c-terminal` — a normal `/?v=d-3d-game` link, so the Worker pins the sticky `pv` cookie exactly as it would for any version switch. Arriving plays `vt-game-in` from `transitions.css`: the new page drops in from above under a flash of floodlight (brightness/saturation ramp), the game's counterpart to the terminal's CRT power-on.
 
-The game page itself renders **no dial** — `GameLayout.astro` deliberately omits it, since a fullscreen canvas shouldn't have a floating control eating the corner. The way out is the corner links on the title and game-over screens (back to the nexus, and onward to the planned 2D ring). This mirrors [[Nexus]], which also keeps the shared switcher files without importing them.
+The game page itself renders **no dial** — `GameLayout.astro` deliberately omits it, since a fullscreen canvas shouldn't have a floating control eating the corner. The way out is the corner links on the title and game-over screens (back to the nexus, and onward to the 2D ring — see [[Counter Game]]). This mirrors [[Nexus]], which also keeps the shared switcher files without importing them.
 
 Because the switcher kit is shared, the `△` change was made once on `content` and cherry-picked to `a-scroll`, `b-card`, `c-terminal`, `d-3d-game`, and `nexus` — see [[Version Switcher]] → Modifying the Switcher, and note `scripts/check-shared.mjs` now enforces the contract on `version/d-3d-game` too.
 
