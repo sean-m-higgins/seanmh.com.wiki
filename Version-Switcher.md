@@ -32,7 +32,7 @@ Current glyphs:
 
 The open dial's `max-width` is `24rem` to fit the fourth pill (it was `18rem` for three).
 
-The **Game** entry is the one dial option that is not a rotation version: the Worker will never assign it randomly, but it's an explicit visitor choice, so it belongs in the dial the way the other versions do. It's also the [[Halfpipe Game]]'s only in-page entry point. Note the game's own page does **not** render the dial — like [[Nexus]], it has its own corner links out — so the pill is a one-way trip in, exactly like the Nexus portal.
+The **Game** entry is the one dial option the Worker will never serve by default, but it's an explicit visitor choice, so it belongs in the dial the way the other versions do. It's also the [[Halfpipe Game]]'s only in-page entry point. Note the game's own page does **not** render the dial — like [[Nexus]], it has its own corner links out — so the pill is a one-way trip in, exactly like the Nexus portal.
 
 ### Nexus launcher
 
@@ -46,7 +46,7 @@ Key implementation details, all in `VersionSwitcher.astro`:
 - `pointer-events` are scoped so only the portal is interactive — the dial underneath stays fully clickable.
 - `prefers-reduced-motion: reduce` skips the liquid and the swirl/bob and just presents the (static) portal above the dial while active. Keyboard focus shows a ring on the portal.
 
-Unlike the dial options, Nexus is **not** a `versions`-array entry and **not** in the Worker's rotation — it's a one-way manual link. See [[Nexus]] for why. (The Game pill *is* a `versions` entry but is likewise out of rotation — see the glyph table above.)
+Unlike the dial options, Nexus is **not** a `versions`-array entry and **not** in the Worker's `VERSIONS` — it's a one-way manual link. See [[Nexus]] for why. (The Game pill *is* a `versions` entry but is likewise never served by default — see the glyph table above.)
 
 ## Location Per Branch
 

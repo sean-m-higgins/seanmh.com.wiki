@@ -4,11 +4,11 @@
 
 Like [[Nexus]] and [[Card Background]] it's built on [three.js](https://threejs.org), but here the canvas is a full game simulation, not a scene or a background. The full build spec (concept selection, rejected alternatives, phases) lives on the branch as `version-d-3d-game.html`.
 
-> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=d-3d-game` proxies to the game (`X-Portfolio-Version: d-3d-game`), the sticky cookie works, rotation still draws only a/b/c, and `GET /api/score` answers from the deployed Worker.
+> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=d-3d-game` proxies to the game (`X-Portfolio-Version: d-3d-game`), the sticky cookie works, the game is never served by default, and `GET /api/score` answers from the deployed Worker.
 > - The **`seanmh-3d-game`** Pages project is git-connected to `version/d-3d-game` and serving [seanmh-3d-game.pages.dev](https://seanmh-3d-game.pages.dev) (created via the Cloudflare API, mirroring the other projects' config; auto-deploys on push).
-> - The [[Version Switcher]] now carries a **`△` Game** pill on every rotation version, so the game has a real in-page entry point, and arriving at it plays the `vt-game-in` transition. Fully wired.
+> - The [[Version Switcher]] now carries a **`△` Game** pill on every portfolio version, so the game has a real in-page entry point, and arriving at it plays the `vt-game-in` transition. Fully wired.
 >
-> **Routing decision:** same posture as the Nexus. `d-3d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so `pickVersion()` never assigns it to a first-time visitor — a game is a bad thing to hand a recruiter unannounced. See [[Cloudflare Worker]].
+> **Routing decision:** same posture as the Nexus. `d-3d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so it can never be the `DEFAULT_VERSION` served to a visitor who did not ask for it — a game is a bad thing to hand a recruiter unannounced. See [[Cloudflare Worker]].
 
 The `d-3d-` prefix is deliberate: it left room for a 2D game version, which now exists — see [[Counter Game]] (`version/e-2d-game`, dev-proxy port 4326).
 

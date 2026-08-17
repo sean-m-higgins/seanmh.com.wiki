@@ -55,7 +55,7 @@ The `ask <question>` command can be tested locally without Cloudflare secrets: `
 
 ## Testing Version Switching Locally
 
-`scripts/dev-proxy.mjs` is a local stand-in for the Cloudflare Worker. It serves all three version builds from **one origin** (so cross-document view transitions, which require same-origin navigation, work locally) and mirrors the Worker's routing: `?v=` override → `pv` cookie → weighted random assignment.
+`scripts/dev-proxy.mjs` is a local stand-in for the Cloudflare Worker. It serves all three version builds from **one origin** (so cross-document view transitions, which require same-origin navigation, work locally) and mirrors the Worker's routing: `?v=` override → `pv` cookie → `DEFAULT_VERSION` (`a-scroll`).
 
 1. Build and preview each version worktree on its own port:
 
@@ -69,7 +69,7 @@ The `ask <question>` command can be tested locally without Cloudflare secrets: `
    e-2d-game:  npm run preview -- --port 4326
    ```
 
-   The rotation versions are randomly assigned as in production; `d-3d-game` and `nexus` are manual-only (`?v=` or cookie), mirroring the Worker's `ROUTABLE` list.
+   A cookieless visit lands on `a-scroll` as in production; `b-card`, `c-terminal`, `d-3d-game` and `nexus` are reached by `?v=` or cookie, mirroring the Worker's `ROUTABLE` list.
 
 2. Start the proxy (Node 18+ required — it uses the built-in `fetch`; the repo pins Node 20 via `.nvmrc`):
 
@@ -80,6 +80,6 @@ The `ask <question>` command can be tested locally without Cloudflare secrets: `
 
 3. Open `http://localhost:8787` in Chrome/Edge and use the switcher.
 
-The proxy mirrors the production Worker's behavior — weighted selection, cookie refresh only on document navigations or a forced `?v=`, `Location` rewriting, body forwarding, and a 502 when an upstream preview isn't running. The one deliberate difference: the dev `pv` cookie omits the `Secure` flag because the proxy is served over plain HTTP.
+The proxy mirrors the production Worker's behavior — the same `a-scroll` default, cookie refresh only on document navigations or a forced `?v=`, `Location` rewriting, body forwarding, and a 502 when an upstream preview isn't running. The one deliberate difference: the dev `pv` cookie omits the `Secure` flag because the proxy is served over plain HTTP.
 
 To test against the real edge instead, deploy to Cloudflare Pages and use the `.pages.dev` URLs or `seanmh.com`.

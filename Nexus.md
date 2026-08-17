@@ -6,7 +6,7 @@ It is Tier 2 of `plans/next-level-plan.html` ("one signature interactive piece")
 
 > **Deployment status: live.** `version/nexus` (Astro 7, Node ≥22) auto-deploys to the `seanmh-nexus` Cloudflare Pages project (`seanmh-nexus.pages.dev`), and the router Worker resolves `/?v=nexus` to it. Verified end-to-end on production: the switcher's NEXUS launcher navigates into the 3D portal world.
 >
-> **Routing decision:** nexus is **deliberately not** in the `VERSIONS` array in `worker.js`, so it's never part of the random first-visit rotation like a-scroll/b-card/c-terminal. Its only entry point is the liquid **NEXUS launcher** button in the shared [[Version Switcher]] kit (synced across all version branches), which links visitors from any version into the nexus via `/?v=nexus`. The Worker recognizes `nexus` as a routable `?v=`/cookie target (via `ROUTABLE = [...VERSIONS, NEXUS]`) but `pickVersion()` still draws only from `VERSIONS`. See [[Cloudflare Worker]] and [[Version Switcher]] → Nexus launcher.
+> **Routing decision:** nexus is **deliberately not** in the `VERSIONS` array in `worker.js`, so it can never become the default a visitor is served. Its only entry point is the liquid **NEXUS launcher** button in the shared [[Version Switcher]] kit (synced across all version branches), which links visitors from any version into the nexus via `/?v=nexus`. The Worker recognizes `nexus` as a routable `?v=`/cookie target (via `ROUTABLE = [...VERSIONS, NEXUS]`) but `DEFAULT_VERSION` is always `a-scroll`. See [[Cloudflare Worker]] and [[Version Switcher]] → Nexus launcher.
 
 ## Files
 
@@ -93,4 +93,4 @@ See [[Development]] for the general multi-worktree setup. Unlike the "Adding a N
 
 1. **NEXUS launcher** — the liquid button in `VersionSwitcher.astro`, shipped to `content` + all three version branches. See [[Version Switcher]] → Nexus launcher.
 2. **Cloudflare Pages project** `seanmh-nexus` — git-connected to `version/nexus` (build `npm run build`, output `dist`), serving `seanmh-nexus.pages.dev`. See [[Cloudflare Pages]].
-3. **Worker routing** — `worker.js` resolves `/?v=nexus` (and a sticky `pv=nexus` cookie) to the nexus origin via `ROUTABLE = [...VERSIONS, NEXUS]`, while `pickVersion()` still draws only from `VERSIONS`. Covered by `test/worker.test.js`. See [[Cloudflare Worker]].
+3. **Worker routing** — `worker.js` resolves `/?v=nexus` (and a sticky `pv=nexus` cookie) to the nexus origin via `ROUTABLE = [...VERSIONS, NEXUS]`, while the default stays `a-scroll`. Covered by `test/worker.test.js`. See [[Cloudflare Worker]].

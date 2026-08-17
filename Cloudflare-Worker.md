@@ -1,6 +1,6 @@
 # Cloudflare Worker
 
-The Worker sits at the edge and routes requests to `seanmh.com` to one of the three rotation Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). It also owns `/api/*` routes (`/api/ask`, `/api/score`, `/api/score/boxing`) before any version proxying so API traffic never falls through to a Pages origin.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of the three portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It also owns `/api/*` routes (`/api/ask`, `/api/score`, `/api/score/boxing`) before any version proxying so API traffic never falls through to a Pages origin.
 
 **Source:** `worker.js` on the `main` branch
 
@@ -11,7 +11,7 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 1. Browser requests `seanmh.com`.
 2. Worker parses the public URL.
 3. If the path starts with `/api/`, the Worker handles it directly.
-4. Otherwise, Worker checks for a `?v=` param, then the `pv` cookie, then weighted random assignment.
+4. Otherwise, Worker checks for a `?v=` param, then the `pv` cookie, then falls back to `DEFAULT_VERSION` (`a-scroll`).
 5. Worker proxies the request to the chosen Pages origin.
 6. Worker returns the proxied response with `X-Portfolio-Version` and appropriate cookie/cache headers.
 
@@ -19,16 +19,16 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 
 1. **Manual switch (`?v=b-card`):** If a valid `?v=` query param is present, proxy to that version and set a new cookie. The param is stripped before proxying.
 2. **Return visit (has cookie):** Route to the version stored in the `pv` cookie.
-3. **First visit (no cookie):** Randomly assign a version using weighted selection, set the cookie.
+3. **First visit (no cookie):** Serve `DEFAULT_VERSION` (`a-scroll`), set the cookie.
 
-### Routable vs. rotation
+### Routable vs. default
 
 Two lists back this in `worker.js`:
 
-- `VERSIONS` — the three rotation origins (`a-scroll`, `b-card`, `c-terminal`) with weights. `pickVersion()` draws only from here, so a first-time visitor only ever lands on one of these three.
+- `VERSIONS` — the three portfolio origins (`a-scroll`, `b-card`, `c-terminal`). `DEFAULT_VERSION` is `VERSIONS[0]`, so **keep `a-scroll` first**; it is the only version ever served to someone who did not ask for it.
 - `ROUTABLE = [...VERSIONS, NEXUS, GAME, GAME_2D]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` routes to `seanmh-nexus.pages.dev`, `?v=d-3d-game` to `seanmh-3d-game.pages.dev`, and `?v=e-2d-game` to `seanmh-2d-game.pages.dev`, each with a sticky cookie.
 
-The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by explicit `?v=` — never by random assignment. Their behavior (cookie stickiness, exclusion from rotation) is covered by `test/worker.test.js`.
+The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by explicit `?v=` — never served by default. Their behavior (cookie stickiness, exclusion from the default) is covered by `test/worker.test.js`, alongside a test asserting that a visitor with no preference always lands on `a-scroll`.
 
 ## Cookie
 
@@ -154,17 +154,15 @@ The Worker proxies origins with `redirect: 'manual'`. If an origin returns a `Lo
 - If the chosen origin is unreachable, the Worker returns a **502** with a plain-text message, `Cache-Control: no-store`, and the `X-Portfolio-Version` header.
 - API route errors are JSON and are not proxied to Pages.
 
-## Version Weights
+## Why there is no rotation
 
-Currently approximately equal:
+The Worker originally assigned a first-time visitor a version at random, weighted `34/33/33`. That was removed: `pickVersion()` and the `weight` fields are gone, and `DEFAULT_VERSION` is served instead.
 
-```javascript
-{ name: 'a-scroll',   weight: 34 }
-{ name: 'b-card',     weight: 33 }
-{ name: 'c-terminal', weight: 33 }
-```
+Serving three different pages from the same URL made the canonical content non-deterministic, which works against indexing and turns Core Web Vitals field data into an unattributable mix of three separate codebases.
 
-To favor a version, adjust the weights (e.g. `50/25/25`). Weights are relative, not percentages.
+The replacement is deliberately a stable default for **everyone**, not a crawler carve-out. Detecting search-engine user agents and serving them a fixed version while humans kept rotating would be [cloaking](https://developers.google.com/search/docs/essentials/spam-policies#cloaking) — a policy violation, and a much worse outcome than the problem it solves.
+
+To change which version is canonical, reorder `VERSIONS` so the intended one is first (`DEFAULT_VERSION = VERSIONS[0]`), and update the default-version test in `test/worker.test.js`.
 
 ## Debug Header
 

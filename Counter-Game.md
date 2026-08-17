@@ -4,12 +4,12 @@
 
 Where the halfpipe is three.js, this one is deliberately **plain Canvas 2D with DOM overlays** — no three.js, no bitmap assets, no models. It is the companion piece the `d-3d-` prefix was reserving room for. The full build spec lives on `main` as `plans/version-e-2d-game-plan.txt`.
 
-> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=e-2d-game` returns `200` with `X-Portfolio-Version: e-2d-game`, the sticky `pv` cookie carries the version on a subsequent cookieless-URL visit, document responses come back `private, no-store`, and rotation still draws only a/b/c (12 cookieless hits → a-scroll/b-card/c-terminal only).
+> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=e-2d-game` returns `200` with `X-Portfolio-Version: e-2d-game`, the sticky `pv` cookie carries the version on a subsequent cookieless-URL visit, document responses come back `private, no-store`, and `e-2d-game` is never served by default (cookieless hits go to `a-scroll`).
 > - The **`seanmh-2d-game`** Pages project is git-connected to `version/e-2d-game` and serving [seanmh-2d-game.pages.dev](https://seanmh-2d-game.pages.dev); auto-deploys on push.
 > - `GET /api/score/boxing` answers `{"top":[]}` from the deployed Worker, isolated from the halfpipe's `/api/score`.
 > - The deployed `_astro` bundles are byte-identical to a local build of the branch tip, and the shipped game chunk carries the warmup tuning, the safe-area probe, and the cached halftone.
 >
-> **Routing decision:** same posture as [[Nexus]] and the [[Halfpipe Game]]. `e-2d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so `pickVersion()` never hands it to a first-time visitor. See [[Cloudflare Worker]].
+> **Routing decision:** same posture as [[Nexus]] and the [[Halfpipe Game]]. `e-2d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so it can never be the `DEFAULT_VERSION` handed to a visitor who did not ask for it. See [[Cloudflare Worker]].
 
 ## The Game
 

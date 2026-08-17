@@ -15,7 +15,7 @@ Distinct features have their own pages: [[Intro Loader]] (the boxing sparring lo
 | File | Role |
 |---|---|
 | `src/scripts/scroll.ts` | The single motion module: `initScroll()` / `destroyScroll()`, all scenes and reveals |
-| `src/styles/scroll.css` | Lenis required styles, scroll progress bar, magnetic-element transition override |
+| `src/styles/scroll.css` | Lenis required styles, scroll progress bar, magnetic-element transition override, magnetic capture ring |
 | `src/styles/global.css` | `--font-handwriting` (Caveat) theme token, page-level `overflow-x-clip`, loader finish keyframes |
 | `src/content/about.ts` | a-scroll-only content: `currentFocus`, `differentiators` (Highlights), `testimonials` (quotes) |
 | Components | Carry `data-*` hooks (`data-hero-*`, `data-sh-*`, `data-about-*`, `data-currently`, `data-art`, `data-exp-*`, `data-highlight`, `data-quote`, `data-table-photo`, `data-sunny-cute`, `data-sunny-spin`, `data-boxing`/`data-glove`, `data-contact-line`, `data-magnetic`) — no animation logic in markup |
@@ -26,7 +26,7 @@ Distinct features have their own pages: [[Intro Loader]] (the boxing sparring lo
 
 - **Foundation:** Lenis smooth scroll; same-page anchor clicks routed through `lenis.scrollTo` with the −80px fixed-nav offset; a 2px accent scroll-progress bar (top of viewport).
 - **Hero (desktop ≥768px):** a [[Hero Constellation]] canvas sits behind the content and fades on scroll; the section pins for 140vh while scroll scrubs the scene — greeting/CTA/title/tagline parallax away at staggered rates, the SplitText'd name spreads its letters and scales to 0.94 before fading, gradient orbs drift oppositely for depth, and a scroll cue fades on first movement. Small screens skip the pin (cue fade + orb drift only) via `gsap.matchMedia`.
-- **Section reveals (reversible):** headings mask up with an accent rule drawing left→right; the About headshot clip-path-wipes in with a gentle parallax drift; About copy reveals line-by-line (SplitText `autoSplit` + `mask: "lines"`, re-splits on resize); the "Currently" callout and Highlights cards rise in staggered; each Experience rail segment draws with scroll (scaleY scrub) while dots pop and content rises; Contact's oversized display line masks up; the submit button is magnetic on `(hover: hover) and (pointer: fine)`.
+- **Section reveals (reversible):** headings mask up with an accent rule drawing left→right; the About headshot clip-path-wipes in with a gentle parallax drift; About copy reveals line-by-line (SplitText `autoSplit` + `mask: "lines"`, re-splits on resize); the "Currently" callout and Highlights cards rise in staggered; each Experience rail segment draws with scroll (scaleY scrub) while dots pop and content rises; Contact's oversized display line masks up. Pointer interactions (magnetics, name repulsion) are covered below.
 
 ### Reveals reverse — they no longer fire once
 
@@ -56,6 +56,28 @@ Testimonials render as tilted, off-center **handwritten notes** (Caveat, accent 
 
 Five Sunny photos beyond the headshot: on the table (`sunny.png`), curled beside the Contact title (`sunny-cute`, scroll-reveal via `data-sunny-cute`), leaning on the contact form inputs (`sunny-wall`), a close-up at the Highlights left edge (`sunny-face`), and a rose-tinted one rotating slowly below Experience (`sunny-red`, `data-sunny-spin` → CSS spin in `scroll.css`). Edge/margin decorations are gated `xl:block` (only where the centered `max-w-4xl` sections leave real margin); in-flow ones (`sunny-cute`, `sunny-red`) show at all sizes.
 
+## Pointer interactions
+
+Both effects are gated on `(hover: hover) and (pointer: fine)` and sit behind the reduced-motion off-switch. Neither element enters normal flow, so neither can shift layout.
+
+### Magnetic capture (`setupMagnetic`)
+
+Attraction is a **proximity field, not a hover state**. An earlier version keyed off `pointerenter`, which by definition only fires on contact — nothing magnetic about it.
+
+- **Targets** (`[data-magnetic]`): the hero CTA, the three Contact social icons, and the Contact submit button.
+- **Engagement:** distance is measured to the element's *rect*, not its centre, so a 132px-wide button and a 36px icon engage at the same visual distance. Within `MAGNET_RANGE` = 115px the nearest target leans toward the pointer by `MAGNET_PULL` = 0.32 of the pointer's offset from centre, scaled by proximity.
+- **The ring:** one shared `.magnetic-ring` node, created by JS so touch and no-JS visitors never receive it, positioned `absolute` in **document** coordinates so it stays aligned through Lenis scrolling without recomputing on scroll. It fades up on approach and tightens from `scale` `RING_LOOSE` = 1.16 to 1 on arrival.
+- **Cost:** the `pointermove` handler only stores coordinates. All measurement happens once per frame on the ticker GSAP already runs for Lenis, so a burst of pointer events costs at most one layout read per frame — and nothing at all when the pointer is idle.
+- **Visibility:** targets are skipped via `checkVisibility({ opacityProperty: true })`, which keeps the ring off the hero CTA once the pinned timeline has faded it out.
+
+### Hero name repulsion (`setupNameRepel`)
+
+The hero name's letters lean away from the pointer (`REPEL_RADIUS` = 150px, `REPEL_STRENGTH` = 26px) and settle back.
+
+- **Why the letters have an inner `<span>`:** the pinned timeline already animates `x` on each SplitText char (the spread-apart). Repulsion therefore translates a nested span instead, so the two effects **compose through nested transforms rather than overwriting one property**. `SplitText.revert()` restores the original markup and drops the spans with it.
+- **Only at rest:** repulsion runs only while `scrollY < REPEL_MAX_SCROLL` (12px). Past that the pinned timeline is scrubbing the same letters and owns their layout, which would make the cached letter positions meaningless.
+- **Cached centres:** letter positions are measured lazily and invalidated on scroll and resize, so `pointermove` never reads layout.
+
 ## Hard rules
 
 - **Reduced motion is a hard off-switch:** `initScroll()` returns early on `prefers-reduced-motion: reduce`; the constellation, loader, and CSS spin/jiggle are each gated too. Native scrolling, no hidden states — everything static and visible.
@@ -69,8 +91,11 @@ Five Sunny photos beyond the headshot: on the table (`sunny.png`), curled beside
 - **CSS intro `forwards` fill outranks GSAP inline styles**, and `.animate-fade-in` itself sets `opacity: 0` — so the class is removed on `animationend` before GSAP owns the element.
 - **Tilt via the standalone `rotate` property, not `transform`:** a resting tilt set with `transform: rotate()` (or Tailwind's transform-based rotate on older setups) gets overwritten by GSAP's transform. Use the CSS `rotate:` property (inline) so it composes with GSAP's translate/scale, and it survives reduced-motion (pure CSS).
 - **`transition-all` fights per-frame GSAP writes:** a CSS transition on `transform` restarts every frame and turns the magnetic pull into a slow crawl. `scroll.css` limits `[data-magnetic]` transitions to color/shadow properties.
+- **`gsap.getProperty(el, "x")` returns a *string* (`"0px"`), not a number.** Casting it to `number` in TypeScript compiles fine and then silently yields `NaN` on the first arithmetic — which zeroes offsets without throwing. `transformOffset()` in `scroll.ts` parses it; use that helper rather than the raw call.
+- **Never mix `gsap.set()` and `quickTo` on the same transform property.** Doing so drops whichever property the other one owns — the capture ring's `opacity` animated correctly while its `scale` stayed frozen at its `set()` value. Everything the ring animates now goes through a single `set()` per frame, and the ring is placed on the element's *rendered* lean (`transformOffset`) rather than racing it with a second tween.
+- **The GSAP ticker sleeps while the tab is hidden**, and CDP-injected pointer events do **not** foreground a tab. Automated checks of any quickTo/ticker-driven effect will read frozen mid-transition values unless the batch ends in a screenshot or zoom, which is what actually forces a render. Several "bugs" here were this artifact.
 - **Headless automation cannot render cross-document view-transition arrivals** — `requestAnimationFrame` freezes on the arrived page even on unmodified versions, so the dial morph must be smoke-tested in real Chrome (build all versions, `scripts/dev-proxy.mjs`, flip the dial at `localhost:8787`). Modern **Google Chrome** works headless for everything else; the bundled old Chromium (v100) mangles Tailwind 4 CSS.
 
 ## Status
 
-S1–S3 shipped and heavily extended: motion foundation, pinned hero + constellation, reversible section choreography, expanded About (art gallery, Sunny cameos, boxing glove), Highlights, multi-bullet Experience, handwritten quote notes, and the boxing [[Intro Loader]]. Remaining from the plan: S4 signature pinned story (stats or project strip) and S5 polish (velocity accents, skills marquee, active-section nav, full cross-browser QA).
+S1–S3 shipped and heavily extended: motion foundation, pinned hero + constellation (now with a [[Hero Constellation]] click impulse), reversible section choreography, proximity magnetics with a capture ring, hero name repulsion, expanded About (art gallery, Sunny cameos, boxing glove), Highlights, multi-bullet Experience, handwritten quote notes, and the boxing [[Intro Loader]]. Remaining from the plan: S4 signature pinned story (stats or project strip) and S5 polish (velocity accents, skills marquee, active-section nav, full cross-browser QA).
