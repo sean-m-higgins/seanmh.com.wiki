@@ -67,9 +67,10 @@ The `ask <question>` command can be tested locally without Cloudflare secrets: `
    d-3d-game:  npm run preview -- --port 4324
    nexus:      npm run preview -- --port 4325
    e-2d-game:  npm run preview -- --port 4326
+   f-blueprint: npm run preview -- --port 4327
    ```
 
-   A cookieless visit lands on `a-scroll` as in production; `b-card`, `c-terminal`, `d-3d-game` and `nexus` are reached by `?v=` or cookie, mirroring the Worker's `ROUTABLE` list.
+   A cookieless visit lands on `a-scroll` as in production; `b-card`, `c-terminal`, both games, and Nexus are reached by `?v=` or cookie. Blueprint is always reached at `/systems/` and ignores the version cookie.
 
 2. Start the proxy (Node 18+ required — it uses the built-in `fetch`; the repo pins Node 20 via `.nvmrc`):
 

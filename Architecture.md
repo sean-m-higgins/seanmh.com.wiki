@@ -5,7 +5,7 @@
 | Service | Role | Tier |
 |---------|------|------|
 | Cloudflare DNS | Nameservers for seanmh.com | Free |
-| Cloudflare Pages (x3) | Static hosting for each version | Free (unlimited bandwidth, 500 builds/mo) |
+| Cloudflare Pages (x7) | Independent static hosting for every visual version and Blueprint | Free (unlimited bandwidth, 500 builds/mo per project) |
 | Cloudflare Workers | Edge routing, version assignment, `/api/ask`, `/api/score` | Free (100k requests/day) |
 | Cloudflare Email Routing | Email forwarding for @seanmh.com | Free |
 | Workers KV | `ASK_RL` namespace: rate limiting, `/api/ask` server context, `/api/score` leaderboard | Free tier |
@@ -33,10 +33,10 @@ The actual A IPs are never reached — the Worker intercepts all requests at the
 2. Cloudflare DNS resolves (proxied)
 3. Cloudflare Worker intercepts (route: seanmh.com/*)
 4. If path starts with /api/, Worker handles it directly (/api/ask, /api/score)
-5. Otherwise Worker checks for ?v= param or pv cookie
-6. If neither: serve the default version (a-scroll), set cookie
-7. Fetch from chosen origin (e.g. seanmh-scroll.pages.dev)
-8. Return response with X-Portfolio-Version header
+5. If path is /systems/*, proxy to Blueprint before inspecting version state
+6. Otherwise Worker checks for ?v= param or pv cookie
+7. If neither: serve the default version (a-scroll), set cookie
+8. Fetch from the selected origin and return X-Portfolio-Version
 ```
 
 ## Cost

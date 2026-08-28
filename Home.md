@@ -1,10 +1,12 @@
 # seanmh.com Wiki
 
-seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain. **`a-scroll` is the canonical version** — everyone who arrives without a preference gets it — and the other two are reached by an explicit `?v=` or the in-page [[Version Switcher]]. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Three further standalone versions are never served by default, reachable only by explicit `?v=`: [[Nexus]], a 3D portal entry world, the [[Halfpipe Game]], an arcade snowboard game, and the [[Counter Game]], a 2D boxing game — all three live.
+seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain. **`a-scroll` is the canonical version** — everyone who arrives without a preference gets it — and the other two are reached by an explicit `?v=` or the in-page [[Version Switcher]]. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Three standalone experiments are never served by default: [[Nexus]], the [[Halfpipe Game]], and the [[Counter Game]]. [[Blueprint]] is Version F, a public systems case study with its own stable `/systems/` path.
 
 ```
 Visitor → seanmh.com (Cloudflare DNS)
-       → Cloudflare Worker (resolves version, sets cookie)
+       → Cloudflare Worker
+       → /systems/* → seanmh-blueprint.pages.dev (path-owned; no version cookie)
+       → everything else → resolves version and session preference
        → Proxies to one of:
            ├── seanmh-scroll.pages.dev   (version/a-scroll)  ← default
            ├── seanmh-card.pages.dev     (version/b-card)
@@ -29,3 +31,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Nexus]] — 3D portal entry world (three.js) on `version/nexus`; each other version is a portal, reachable only by explicit `?v=`
 - [[Halfpipe Game]] — arcade snowboard halfpipe game (three.js) on `version/d-3d-game`; global KV leaderboard via `/api/score`; manual-only like Nexus
 - [[Counter Game]] — 2D boxing score-attack game (Canvas 2D, no three.js) on `version/e-2d-game`; separate KV leaderboard via `/api/score/boxing`; manual-only like Nexus
+- [[Blueprint]] — accessible living architecture map on `version/f-blueprint`; public at `/systems/` and linked from Nexus

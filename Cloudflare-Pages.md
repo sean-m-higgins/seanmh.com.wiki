@@ -1,6 +1,6 @@
 # Cloudflare Pages
 
-Three Cloudflare Pages projects are connected to the same GitHub repo, each watching a different branch.
+Seven Cloudflare Pages projects are connected to the same GitHub repo, each watching a different branch.
 
 ## Projects
 
@@ -12,10 +12,11 @@ Three Cloudflare Pages projects are connected to the same GitHub repo, each watc
 | seanmh-nexus | `version/nexus` | `npm run build` | `dist` | seanmh-nexus.pages.dev |
 | seanmh-3d-game | `version/d-3d-game` | `npm run build` | `dist` | seanmh-3d-game.pages.dev (see [[Halfpipe Game]]; created via the Cloudflare API rather than the dashboard — same git-connected config as the others) |
 | seanmh-2d-game | `version/e-2d-game` | `npm run build` | `dist` | seanmh-2d-game.pages.dev (see [[Counter Game]]) |
+| seanmh-blueprint | `version/f-blueprint` | `npm run build` | `dist` | seanmh-blueprint.pages.dev (see [[Blueprint]]; public through `/systems/`) |
 
-## Adding a Game Project (reference)
+## Adding a Pages Project (reference)
 
-Both game projects were added after the original three. Two things to know if a seventh version follows:
+Several projects were added after the original three. Two things to know when another version follows:
 
 - **The project name must match the origin in `worker.js` exactly** — the Worker hardcodes e.g. `seanmh-2d-game.pages.dev`. A mismatch surfaces as a **530** (origin DNS error) on `?v=`, which means routing is fine and only the origin is missing.
 - `wrangler pages project create` only produces *direct-upload* projects. A git-connected project has to come from the dashboard or the Cloudflare API (which is how `seanmh-3d-game` was made).

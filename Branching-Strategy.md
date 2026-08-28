@@ -12,6 +12,7 @@
 | `version/nexus` | 3D portal entry world (see [[Nexus]]) | seanmh-nexus.pages.dev — reachable only via `/?v=nexus` (the switcher's NEXUS launcher); intentionally not in `VERSIONS` |
 | `version/d-3d-game` | Arcade snowboard halfpipe game (see [[Halfpipe Game]]) | seanmh-3d-game.pages.dev — reachable only via `/?v=d-3d-game`; intentionally not in `VERSIONS` |
 | `version/e-2d-game` | 2D boxing score-attack game (see [[Counter Game]]) | seanmh-2d-game.pages.dev — reachable only via `/?v=e-2d-game`; intentionally not in `VERSIONS` |
+| `version/f-blueprint` | Living systems map (see [[Blueprint]]) | seanmh-blueprint.pages.dev — path-owned at `/systems/`; never stored in `pv` |
 
 ## Content Contract
 
@@ -89,4 +90,4 @@ Then in Cloudflare:
 2. Add the new version to the `VERSIONS` array in `worker.js`
 3. Add it to the `VersionSwitcher.astro` component on all branches
 
-`version/nexus` (see [[Nexus]]), `version/d-3d-game` (see [[Halfpipe Game]]) and `version/e-2d-game` (see [[Counter Game]]) are deliberate exceptions to steps 2–3: they are manual entry points, never served by default, so they do **not** go in the `VERSIONS` array — only in `ROUTABLE`. All three are live, each reached by an explicit link rather than a `VersionSwitcher.astro` entry.
+`version/nexus` (see [[Nexus]]), `version/d-3d-game` (see [[Halfpipe Game]]) and `version/e-2d-game` (see [[Counter Game]]) are deliberate exceptions to steps 2–3: they are manual entry points, never served by default, so they do **not** go in the `VERSIONS` array — only in `ROUTABLE`. Version F is a different exception: the Worker owns `/systems/*` before version selection and proxies it to `version/f-blueprint`; it belongs in neither `VERSIONS` nor `ROUTABLE`.

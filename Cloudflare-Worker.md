@@ -1,6 +1,6 @@
 # Cloudflare Worker
 
-The Worker sits at the edge and routes requests to `seanmh.com` to one of the three portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It also owns `/api/*` routes (`/api/ask`, `/api/score`, `/api/score/boxing`) before any version proxying so API traffic never falls through to a Pages origin.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of the three portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It owns `/api/*`, deterministic discovery files, and Version F's stable `/systems/*` namespace before any preference-based routing.
 
 **Source:** `worker.js` on the `main` branch
 
@@ -11,9 +11,9 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 1. Browser requests `seanmh.com`.
 2. Worker parses the public URL.
 3. If the path starts with `/api/`, the Worker handles it directly.
-4. Otherwise, Worker checks for a `?v=` param, then the `pv` cookie, then falls back to `DEFAULT_VERSION` (`a-scroll`).
-5. Worker proxies the request to the chosen Pages origin.
-6. Worker returns the proxied response with `X-Portfolio-Version` and appropriate cookie/cache headers.
+4. Discovery files are served directly and `/systems/*` is proxied to Blueprint without consulting or changing `pv`.
+5. Otherwise, Worker checks for a `?v=` param, then the `pv` cookie, then falls back to `DEFAULT_VERSION` (`a-scroll`).
+6. Worker proxies the request to the chosen Pages origin and applies the appropriate cookie/cache headers.
 
 ## Version Routing Behavior
 
@@ -29,6 +29,12 @@ Two lists back this in `worker.js`:
 - `ROUTABLE = [...VERSIONS, NEXUS, GAME, GAME_2D]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` routes to `seanmh-nexus.pages.dev`, `?v=d-3d-game` to `seanmh-3d-game.pages.dev`, and `?v=e-2d-game` to `seanmh-2d-game.pages.dev`, each with a sticky cookie.
 
 The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by explicit `?v=` — never served by default. Their behavior (cookie stickiness, exclusion from the default) is covered by `test/worker.test.js`, alongside a test asserting that a visitor with no preference always lands on `a-scroll`.
+
+## `/systems/*` (Version F)
+
+[[Blueprint]] is durable content rather than a homepage preference. `/systems` permanently redirects to `/systems/`; the complete `/systems/*` namespace is then proxied to `seanmh-blueprint.pages.dev` with the prefix removed. Blueprint's own asset URLs include the public prefix, so `/systems/_astro/*` returns to the same origin regardless of the visitor's cookie.
+
+The direct Pages origin declares `X-Robots-Tag: noindex`; the Worker removes that origin-only header at the public, self-canonical path. It also removes upstream cookies, returns `X-Portfolio-Version: f-blueprint`, and allows the document to revalidate publicly. Tests cover path precedence, asset ownership, canonical redirect, origin redirect rewriting, cookie isolation, and header stripping.
 
 ## Cookie
 

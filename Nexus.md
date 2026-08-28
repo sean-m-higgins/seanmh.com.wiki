@@ -1,96 +1,49 @@
 # Nexus
 
-`version/nexus` is a fourth, standalone portfolio version: a 3D entry world where each of the other three versions is a floating portal in a starfield. It replaces the switcher entirely — there is no [[Version Switcher]] dial here, because the portals **are** the switcher. Clicking (or tabbing to and activating) a portal's label flies the camera through it and hands off to the router Worker via `/?v=<name>`, exactly like a normal version switch.
+`version/nexus` is the portfolio's opt-in 3D entry world. Each destination appears as a glass orb containing a miniature animated representation of its experience. The portals replace the normal universe dial; labels remain real HTML links, and activating either an orb or its label flies through the glass before navigating.
 
-It is Tier 2 of `plans/next-level-plan.html` ("one signature interactive piece"), built with [three.js](https://threejs.org) — the same library [[Card Background]] uses on `version/b-card`, but here it's the entire page rather than a background layer.
+Nexus auto-deploys to `seanmh-nexus.pages.dev` and is reached through `/?v=nexus`. It is in the Worker's manual-only `ROUTABLE` collection but never in the default `VERSIONS` collection.
 
-> **Deployment status: live.** `version/nexus` (Astro 7, Node ≥22) auto-deploys to the `seanmh-nexus` Cloudflare Pages project (`seanmh-nexus.pages.dev`), and the router Worker resolves `/?v=nexus` to it. Verified end-to-end on production: the switcher's NEXUS launcher navigates into the 3D portal world.
->
-> **Routing decision:** nexus is **deliberately not** in the `VERSIONS` array in `worker.js`, so it can never become the default a visitor is served. Its only entry point is the liquid **NEXUS launcher** button in the shared [[Version Switcher]] kit (synced across all version branches), which links visitors from any version into the nexus via `/?v=nexus`. The Worker recognizes `nexus` as a routable `?v=`/cookie target (via `ROUTABLE = [...VERSIONS, NEXUS]`) but `DEFAULT_VERSION` is always `a-scroll`. See [[Cloudflare Worker]] and [[Version Switcher]] → Nexus launcher.
+> **Documentation verification — August 27, 2026:** compared with the current `version/nexus` working tree. This page includes the completed glass-orb redesign, the orbital carousel and ambient field, Blueprint, and the in-progress G Travel destination. Remaining hardening work is tracked in `plans/plan.html` rather than another Nexus plan.
 
-## Files
+## Destinations
 
-| File | Role |
-|---|---|
-| `src/pages/index.astro` | The entire page: header copy, the `<div id="nexus-scene">` mount point, HTML portal labels (real `<a>` links), the no-WebGL fallback panel, a `<noscript>` list, the entry veil, and the page's own `<style>` block. |
-| `src/scripts/nexus.ts` | The scene: stars, portal geometry + shader, camera layout/fitting, pointer parallax, raycast hover, and the enter/navigate sequence. |
-| `package.json` | Adds `three` (dependency) and `@types/three` (dev dependency). |
-| `wrangler.jsonc` | Assets-only Cloudflare config (`name: seanmh-nexus`, static `dist/` — no Worker entry point, since this branch doesn't use the `@astrojs/cloudflare` adapter). |
+The typed `src/content/versions.ts` catalog drives the page labels, accessible fallbacks, layout, and scene builders:
 
-`src/components/VersionSwitcher.astro` and `src/styles/transitions.css` still exist on this branch (inherited from `content`) but are **unused** — `index.astro` doesn't import `Navigation`/`Footer`/the switcher at all. This is a deliberate divergence from the [[Branching Strategy]] content contract, similar in spirit to `version/a-scroll`'s.
+| Destination | Miniature world | Public route |
+|---|---|---|
+| Scroll | flowing aurora ribbons | `/?v=a-scroll` |
+| Card | drifting card constellation | `/?v=b-card` |
+| Terminal | falling glyph rain | `/?v=c-terminal` |
+| Halfpipe | wireframe pipe and rider | `/?v=d-3d-game` |
+| Counter | miniature boxing exchange | `/?v=e-2d-game` |
+| Blueprint | animated systems drawing | `/systems/` |
+| G Travel | miniature globe and North Atlantic route | `/travel/` |
 
-## Portals
+The `href` field is explicit because Blueprint is path-owned content rather than a version preference. Adding another destination requires one catalog entry and one interior builder.
 
-Three portals, one per other version, defined as plain data in `nexus.ts`:
+## Scene architecture
 
-| Portal | Color | Shader mode | Represents |
-|---|---|---|---|
-| `a-scroll` | `#7c83ff` (indigo) | 0 — flowing sine waves | the cinematic scroll story |
-| `b-card` | `#ff9e64` (orange) | 1 — drifting glowing tile grid | the tactile card gallery |
-| `c-terminal` | `#3ddc84` (green) | 2 — falling glyph columns over scanlines | the working shell |
+Each orb contains a back glass shell, a lightweight animated interior, and a front fresnel shell that doubles as the raycast target. Fixed render order and disabled depth writes keep the transparent layers stable without postprocessing or transmission passes. A surrounding 1,400-point starfield provides depth.
 
-Each portal is a `THREE.Group` holding three meshes: a thin `TorusGeometry` ring (the rim), a fatter additive-blended torus (the glow), and a `CircleGeometry` disc running one shared GLSL fragment shader (`PORTAL_FRAG`) with a `uMode` uniform that branches between the three patterns. Building one shader with a mode switch — rather than three separate materials — keeps the per-portal cost to a handful of uniforms.
+The destinations now occupy a horizontal orbital carousel rather than the redesign's original static arc/grid. Ring radius is derived from destination count so adjacent orbs retain a minimum chord distance; scale steps down only after six destinations. One orb snaps into the front, actionable slot while the others recede around the ring. The scene also contains four quiet low-poly artifacts—a telescope, courier craft, visitor saucer, and signal buoy—positioned in depth so pointer/tilt parallax makes the space feel inhabited without competing with the destinations.
 
-The disc shader also drives the **hover** and **enter** states:
-- `uHover` (eased toward 0/1 based on raycast hit or label focus) brightens the pattern and boosts the portal's ambient light contribution.
-- `uEnter` (eased 0→1 during the fly-through) mixes the color toward white and raises the rim alpha, so the portal "flares" as the camera passes through it.
+## Interaction
 
-A `1400`-point `THREE.Points` starfield is scattered on a spherical shell (radius 28–62 units) around the scene and drifts slowly (`stars.rotation.y += dt * 0.006`).
+- Dragging, horizontal/vertical wheel input, the previous/next buttons, and the left/right arrow keys rotate the orbit. Momentum settles through friction and a spring snap.
+- Only the settled front orb is actionable. Its real HTML label is the sole label in the tab order; an ARIA live status announces the active destination and position.
+- Pointer movement and calibrated phone tilt provide restrained camera parallax. Hovering the orbit controls suppresses that drift so the translucent buttons remain visually steady.
+- Hover or label focus brightens the active orb and accelerates its miniature clock.
+- A tap that did not become a drag raycasts the active shell directly.
+- Entry widens the glass glow, expands the miniature, flies the camera into the orb, then completes under a colored veil.
+- Reduced motion removes momentum and ambient movement, snaps between destinations, and substitutes a short veil fade for the camera flight.
 
-## Camera and Layout
+## Fallbacks
 
-`layout()` recomputes on every resize and picks between two arrangements based on aspect ratio:
+Labels are real anchors reprojected under their orbs on every frame. If the WebGL capability check fails, the page reveals a styled list of the same destinations. A separate `<noscript>` list preserves navigation with JavaScript disabled. Keyboard focus, drag/touch controls, reduced motion, and iOS orientation permission are supported.
 
-- **Landscape/square (`aspect >= 0.9`):** portals sit in their authored arc positions (`position`/`rotationY` per portal), spread left-center-right with a slight rotation so the discs aren't perfectly frontal.
-- **Portrait (`aspect < 0.9`):** portals stack vertically on the center line (`stackY = [3.7, -0.3, -4.3]`), rotation zeroed, scaled down to `0.72×`.
+Renderer-construction failure after a successful capability probe and runtime `webglcontextlost` recovery remain open hardening items in the canonical project plan.
 
-Either way, the camera's `z` distance is derived (not hardcoded) from the field of view and the portal spread, so the whole arrangement fits on screen: `baseCameraZ` is the larger of what's needed to fit the required half-width or half-height, clamped to `[9, 26]`.
+## Local development
 
-Camera position (when idle) is `pointer.xy` scaled small plus `baseCameraZ`, always looking at a fixed `LOOK_TARGET` — this is what produces the parallax-on-mouse-move effect rather than true free camera movement.
-
-## Enter Sequence
-
-`beginEnter(index)`:
-
-1. Sets `entering` to the chosen portal and stamps `data-entering` on both `#nexus-labels` and `<body>` — CSS fades out all labels and the header/footer copy so nothing overlaps the fly-through.
-2. Colors the full-screen `#nexus-veil` div to the portal's color.
-3. Non-reduced-motion: animates the camera from its current position to just in front of the portal's face (`portal.position + normal * 0.45`, where `normal` is the group's local +Z rotated by its `rotationY`) over `ENTER_DURATION` (1.05s), easing with `easeInOutCubic`. The veil's opacity ramps in during the back half of that animation (`t > 0.55`). `navigate()` fires `ENTER_DURATION * 1000 + 60` ms later.
-4. Reduced-motion: skips the camera flight — just fades the veil to full opacity over 0.25s and navigates after 280ms.
-
-`navigate()` is a plain `window.location.href = /?v=<name>` — the same query param the [[Cloudflare Worker]] and `scripts/dev-proxy.mjs` already understand for manual version overrides.
-
-## Labels
-
-The three visible portal labels in `#nexus-labels` are real anchor tags (`href="/?v=<name>"`), not canvas-drawn text — good for SEO, keyboard access, and screen readers. Each frame, `nexus.ts` projects the portal's 3D position (offset down by `labelOffset`, which accounts for the current `layoutScale`) through the camera into normalized device coordinates, then converts to a CSS `translate()` on the label element. This keeps the HTML labels pinned under their portals as the camera parallaxes, without any DOM-based 3D layout library.
-
-Hover and keyboard focus are unified: hovering a portal's disc (raycast) or focusing/hovering its label both set the same "highlighted" state, which drives `uHover` on the shader and the label's `:hover`/`:focus-visible` color transition to `--portal-color`.
-
-## Fallback and Accessibility
-
-- **No WebGL:** `webglAvailable()` checks for a `webgl2`/`webgl` context before doing anything else. If it fails, `showFallback()` hides the scene and floating labels and reveals `#nexus-fallback` — a plain list of the same three links with static colored glyphs, no JS scene required beyond the check itself.
-- **`<noscript>`:** a third, always-present plain-link list for JS-disabled clients.
-- **`prefers-reduced-motion: reduce`:** portals render at full scale immediately (no bloom-in), no bobbing, no parallax drift, no camera fly-through on enter (see Enter Sequence above), and the CSS intro fades (`.nexus-fade`, `.portal-label`) are skipped via a media query in `index.astro`'s `<style>` block.
-- **Portrait label sizing:** a `max-width: 640px` media query shrinks label/blurb/branch font sizes so three stacked labels plus their branch names don't crowd a narrow viewport.
-
-## Bundle Size
-
-The scene's client JS bundle is **~131 KB gzipped** (three.js + the scene code), well under the plan's <1 MB target for this feature, and it's the only JS the `index.astro` page loads (no `ClientRouter`/view-transitions script, since this page doesn't use Astro's `<ViewTransitions />`).
-
-## Local Development
-
-Like the other version branches, this one needs its own `npm install` (dependencies aren't shared across git worktrees) and Node ≥ 22:
-
-```bash
-cd ../wt/nexus   # or wherever you've checked it out
-npm install
-npm run dev      # localhost:4321
-npm run check    # astro check
-```
-
-See [[Development]] for the general multi-worktree setup. Unlike the "Adding a New Version" steps in [[Branching Strategy]], this branch is intentionally **not** added to the `VERSIONS` array or given a `VersionSwitcher` entry — see the routing decision above.
-
-## How It's Wired (all done)
-
-1. **NEXUS launcher** — the liquid button in `VersionSwitcher.astro`, shipped to `content` + all three version branches. See [[Version Switcher]] → Nexus launcher.
-2. **Cloudflare Pages project** `seanmh-nexus` — git-connected to `version/nexus` (build `npm run build`, output `dist`), serving `seanmh-nexus.pages.dev`. See [[Cloudflare Pages]].
-3. **Worker routing** — `worker.js` resolves `/?v=nexus` (and a sticky `pv=nexus` cookie) to the nexus origin via `ROUTABLE = [...VERSIONS, NEXUS]`, while the default stays `a-scroll`. Covered by `test/worker.test.js`. See [[Cloudflare Worker]].
+Use Node 22.12 or newer, then run `npm run check` and `npm run build`. For same-origin navigation with all destinations, preview Nexus on port 4325, Blueprint on 4327, G Travel on 4328, and run `scripts/dev-proxy.mjs` from the main worktree.
