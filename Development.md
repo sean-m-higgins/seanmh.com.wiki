@@ -68,6 +68,7 @@ The `ask <question>` command can be tested locally without Cloudflare secrets: `
    nexus:      npm run preview -- --port 4325
    e-2d-game:  npm run preview -- --port 4326
    f-blueprint: npm run preview -- --port 4327
+   g-travel:   npm run preview -- --port 4328
    ```
 
    A cookieless visit lands on `a-scroll` as in production; `b-card`, `c-terminal`, both games, and Nexus are reached by `?v=` or cookie. Blueprint is always reached at `/systems/` and ignores the version cookie.

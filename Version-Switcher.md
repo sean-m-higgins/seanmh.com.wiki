@@ -55,12 +55,20 @@ Unlike the dial options, Nexus is **not** a `versions`-array entry and **not** i
 | `version/a-scroll` | `src/layouts/BaseLayout.astro` | `src/components/VersionSwitcher.astro` |
 | `version/b-card` | `src/layouts/CardLayout.astro` | `src/components/VersionSwitcher.astro` |
 | `version/c-terminal` | `src/layouts/TerminalLayout.astro` | `src/components/VersionSwitcher.astro` |
+| `version/f-blueprint` | `src/layouts/BaseLayout.astro` | ported copy — see [[Blueprint]] |
+| `version/g-travel` | `src/layouts/BaseLayout.astro` | ported copy — see [[Travel]] |
 
-The component should stay byte-identical across version branches. The layout passes the current version as a prop:
+The component stays byte-identical across the five branches `scripts/check-shared.mjs` covers — the three portfolio versions plus both games, which keep the file in their tree without ever rendering it. The layout passes the current version as a prop:
 
 ```astro
 <VersionSwitcher current="c-terminal" />
 ```
+
+### The two path apps carry ported copies
+
+[[Blueprint]] and [[Travel]] both render the dial, but neither uses Tailwind, which the shared kit's markup is written in. Each carries its own copy where those utility classes are replaced by rules in the component's style block and the palette comes from that version's tokens — mint on Blueprint, amber on Travel. The markup structure and the script are untouched, so a fix here still ports across by hand, but `check-shared.mjs` does **not** cover those two branches and byte-identity is not claimed for them.
+
+Neither appears as a pill. They are path namespaces, not selectable versions, so their dial offers Scroll, Card and Terminal while the core glyph shows where the visitor is standing (`⊞` for Blueprint, `⊕` for Travel).
 
 ## How Switching Works
 

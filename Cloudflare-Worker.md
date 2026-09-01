@@ -1,6 +1,6 @@
 # Cloudflare Worker
 
-The Worker sits at the edge and routes requests to `seanmh.com` to one of the three portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It owns `/api/*`, deterministic discovery files, and Version F's stable `/systems/*` namespace before any preference-based routing.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of the three portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It owns `/api/*`, deterministic discovery files, and the two stable path namespaces — Version F's `/systems/*` and Version G's `/travel/*` — before any preference-based routing.
 
 **Source:** `worker.js` on the `main` branch
 
@@ -11,7 +11,7 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 1. Browser requests `seanmh.com`.
 2. Worker parses the public URL.
 3. If the path starts with `/api/`, the Worker handles it directly.
-4. Discovery files are served directly and `/systems/*` is proxied to Blueprint without consulting or changing `pv`.
+4. Discovery files are served directly, and `/systems/*` and `/travel/*` are proxied to Blueprint and Travel without consulting or changing `pv`.
 5. Otherwise, Worker checks for a `?v=` param, then the `pv` cookie, then falls back to `DEFAULT_VERSION` (`a-scroll`).
 6. Worker proxies the request to the chosen Pages origin and applies the appropriate cookie/cache headers.
 
@@ -35,6 +35,14 @@ The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by expl
 [[Blueprint]] is durable content rather than a homepage preference. `/systems` permanently redirects to `/systems/`; the complete `/systems/*` namespace is then proxied to `seanmh-blueprint.pages.dev` with the prefix removed. Blueprint's own asset URLs include the public prefix, so `/systems/_astro/*` returns to the same origin regardless of the visitor's cookie.
 
 The direct Pages origin declares `X-Robots-Tag: noindex`; the Worker removes that origin-only header at the public, self-canonical path. It also removes upstream cookies, returns `X-Portfolio-Version: f-blueprint`, and allows the document to revalidate publicly. Tests cover path precedence, asset ownership, canonical redirect, origin redirect rewriting, cookie isolation, and header stripping.
+
+## `/travel/*` (Version G)
+
+[[Travel]] is the second path app and resolves the same way: `/travel` permanently redirects to `/travel/`, the namespace is proxied to `seanmh-travel.pages.dev` with the prefix stripped, the origin's `noindex` and any upstream cookie are removed, and `X-Portfolio-Version: g-travel` is returned. Both path apps are matched from one `PATH_APPS` table before `?v=` or `pv` is consulted.
+
+It differs from Blueprint in one way: **`/?v=g-travel` is kept as a non-sticky 302 redirect to `/travel/`**, so the familiar `?v=` entry point still works without storing a preference. Nothing else about the request sets `pv`.
+
+The Worker also rewrites relative `Location` headers back under the public prefix, which the archived Norway plan depends on — Cloudflare Pages answers `…/norway-2026-pretrip.html` with a 308 that strips the `.html`, and the rewritten header keeps that redirect inside `/travel/`.
 
 ## Cookie
 

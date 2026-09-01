@@ -1,6 +1,6 @@
 # Cloudflare Pages
 
-Seven Cloudflare Pages projects are connected to the same GitHub repo, each watching a different branch.
+Eight Cloudflare Pages projects are connected to the same GitHub repo, each watching a different branch.
 
 ## Projects
 
@@ -13,6 +13,7 @@ Seven Cloudflare Pages projects are connected to the same GitHub repo, each watc
 | seanmh-3d-game | `version/d-3d-game` | `npm run build` | `dist` | seanmh-3d-game.pages.dev (see [[Halfpipe Game]]; created via the Cloudflare API rather than the dashboard — same git-connected config as the others) |
 | seanmh-2d-game | `version/e-2d-game` | `npm run build` | `dist` | seanmh-2d-game.pages.dev (see [[Counter Game]]) |
 | seanmh-blueprint | `version/f-blueprint` | `npm run build` | `dist` | seanmh-blueprint.pages.dev (see [[Blueprint]]; public through `/systems/`) |
+| seanmh-travel | `version/g-travel` | `npm run build` | `dist` | seanmh-travel.pages.dev (see [[Travel]]; public through `/travel/`) |
 
 ## Adding a Pages Project (reference)
 

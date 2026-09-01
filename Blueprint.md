@@ -12,7 +12,9 @@ Version F (`version/f-blueprint`) is the public systems case study for seanmh.co
 - Discovery: linked from the Nexus and included in the Worker-owned sitemap
 - Indexing: the apex path is indexable and self-canonical; the direct Pages origin returns `noindex`
 
-Blueprint is deliberately absent from the universe dial and the Worker's preference-selected `ROUTABLE` collection. Visiting it does not modify the visitor's selected portfolio version.
+Blueprint is deliberately absent from the universe dial's **pills** and from the Worker's preference-selected `ROUTABLE` collection: it is a path namespace, not a selectable version, and visiting it does not modify the visitor's selected portfolio version.
+
+It does, however, **render** the dial, so a visitor can leave for Scroll, Card or Terminal without doubling back through the portfolio. The copy is ported into Blueprint's own CSS rather than shared byte-for-byte — see [[Version Switcher]].
 
 ## Experience
 

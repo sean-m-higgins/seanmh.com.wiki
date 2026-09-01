@@ -4,7 +4,7 @@
 
 Nexus auto-deploys to `seanmh-nexus.pages.dev` and is reached through `/?v=nexus`. It is in the Worker's manual-only `ROUTABLE` collection but never in the default `VERSIONS` collection.
 
-> **Documentation verification — August 27, 2026:** compared with the current `version/nexus` working tree. This page includes the completed glass-orb redesign, the orbital carousel and ambient field, Blueprint, and the in-progress G Travel destination. Remaining hardening work is tracked in `plans/plan.html` rather than another Nexus plan.
+> **Documentation verification — August 27, 2026:** compared with the current `version/nexus` working tree. This page includes the completed glass-orb redesign, the orbital carousel and ambient field, Blueprint, and the Travel destination. Remaining hardening work is tracked in `plans/plan.html` rather than another Nexus plan.
 
 ## Destinations
 
@@ -18,7 +18,7 @@ The typed `src/content/versions.ts` catalog drives the page labels, accessible f
 | Halfpipe | wireframe pipe and rider | `/?v=d-3d-game` |
 | Counter | miniature boxing exchange | `/?v=e-2d-game` |
 | Blueprint | animated systems drawing | `/systems/` |
-| G Travel | miniature globe and North Atlantic route | `/travel/` |
+| Travel | miniature globe and North Atlantic route | `/travel/` |
 
 The `href` field is explicit because Blueprint is path-owned content rather than a version preference. Adding another destination requires one catalog entry and one interior builder.
 
@@ -46,4 +46,4 @@ Renderer-construction failure after a successful capability probe and runtime `w
 
 ## Local development
 
-Use Node 22.12 or newer, then run `npm run check` and `npm run build`. For same-origin navigation with all destinations, preview Nexus on port 4325, Blueprint on 4327, G Travel on 4328, and run `scripts/dev-proxy.mjs` from the main worktree.
+Use Node 22.12 or newer, then run `npm run check` and `npm run build`. For same-origin navigation with all destinations, preview Nexus on port 4325, Blueprint on 4327, Travel on 4328, and run `scripts/dev-proxy.mjs` from the main worktree.

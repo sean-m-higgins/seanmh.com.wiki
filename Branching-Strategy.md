@@ -13,6 +13,7 @@
 | `version/d-3d-game` | Arcade snowboard halfpipe game (see [[Halfpipe Game]]) | seanmh-3d-game.pages.dev — reachable only via `/?v=d-3d-game`; intentionally not in `VERSIONS` |
 | `version/e-2d-game` | 2D boxing score-attack game (see [[Counter Game]]) | seanmh-2d-game.pages.dev — reachable only via `/?v=e-2d-game`; intentionally not in `VERSIONS` |
 | `version/f-blueprint` | Living systems map (see [[Blueprint]]) | seanmh-blueprint.pages.dev — path-owned at `/systems/`; never stored in `pv` |
+| `version/g-travel` | Interactive travel atlas (see [[Travel]]) | seanmh-travel.pages.dev — path-owned at `/travel/`; never stored in `pv`; `/?v=g-travel` is a non-sticky redirect |
 
 ## Content Contract
 
