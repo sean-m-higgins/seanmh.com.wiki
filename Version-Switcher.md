@@ -1,5 +1,9 @@
 # Version Switcher
 
+## Casa Higgins discovery
+
+Casa Higgins (`h-gaudi`) is deliberately **not** a switcher choice. The synchronized dial continues to offer Scroll, Card, and Terminal only. H's copy of `VersionSwitcher.astro` remains byte-identical as part of the shared-file contract, but its layout does not render that component. Visitors discover H through [[Nexus]], and H provides an explicit upper-right Nexus return button. See [[Gaudi]].
+
 Each version branch includes a shared `VersionSwitcher.astro` component that lets visitors manually switch between portfolio versions. The current implementation is the Phase 1 **universe dial** with cross-document View Transition plumbing.
 
 ## UI

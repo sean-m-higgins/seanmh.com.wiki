@@ -4,7 +4,7 @@
 
 Nexus auto-deploys to `seanmh-nexus.pages.dev` and is reached through `/?v=nexus`. It is in the Worker's manual-only `ROUTABLE` collection but never in the default `VERSIONS` collection.
 
-> **Documentation verification — August 27, 2026:** compared with the current `version/nexus` working tree. This page includes the completed glass-orb redesign, the orbital carousel and ambient field, Blueprint, and the Travel destination. Remaining hardening work is tracked in `plans/plan.html` rather than another Nexus plan.
+> **Documentation verification — September 21, 2026:** compared with the current `version/nexus` working tree. This page includes the completed glass-orb redesign, orbital carousel and ambient field, Blueprint, Travel, and the Casa Higgins portal. Remaining hardening work is tracked in `plans/plan.html` rather than another Nexus plan.
 
 ## Destinations
 
@@ -19,8 +19,9 @@ The typed `src/content/versions.ts` catalog drives the page labels, accessible f
 | Counter | miniature boxing exchange | `/?v=e-2d-game` |
 | Blueprint | animated systems drawing | `/systems/` |
 | Travel | miniature globe and North Atlantic route | `/travel/` |
+| Casa Higgins | catenary arches, branching columns, and ceramic color | `/?v=h-gaudi` |
 
-The `href` field is explicit because Blueprint is path-owned content rather than a version preference. Adding another destination requires one catalog entry and one interior builder.
+The `href` field is explicit because Blueprint and Travel are path-owned content while Casa Higgins uses a version preference. Casa Higgins is intentionally absent from the shared portfolio switcher: Nexus is its discovery surface, and its own masthead has a direct return control. Adding another destination requires one catalog entry and one interior builder.
 
 ## Scene architecture
 
@@ -46,4 +47,4 @@ Renderer-construction failure after a successful capability probe and runtime `w
 
 ## Local development
 
-Use Node 22.12 or newer, then run `npm run check` and `npm run build`. For same-origin navigation with all destinations, preview Nexus on port 4325, Blueprint on 4327, Travel on 4328, and run `scripts/dev-proxy.mjs` from the main worktree.
+Use Node 22.12 or newer, then run `npm run check` and `npm run build`. For same-origin navigation with all destinations, preview Nexus on port 4325, Blueprint on 4327, Travel on 4328, Casa Higgins on 4329, and run `scripts/dev-proxy.mjs` from the main worktree.

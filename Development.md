@@ -11,6 +11,8 @@
 
 ## Local Setup
 
+**Version H:** Casa Higgins previews on port **4329** and pins Node **22.23.2**. Its current stack is Astro 7, TypeScript, original SVG geometry, and an optional Three.js lightwell. See [[Gaudi]] for browser checks, artifact generation, and the branch-specific commands; the older stack summary above does not describe H.
+
 ```bash
 git clone https://github.com/sean-m-higgins/seanmh.com.git
 cd seanmh.com

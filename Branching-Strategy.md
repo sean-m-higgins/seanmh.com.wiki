@@ -17,6 +17,8 @@
 
 ## Content Contract
 
+Version H adds `version/h-gaudi` → `seanmh-gaudi.pages.dev` (release pending), selected by `/?v=h-gaudi`. It joins the shared-content contract; `projects.ts` is shared by Terminal and H, and the switcher source remains synchronized even though H is intentionally omitted from its choices. Casa Higgins is discovered through [[Nexus]]. See [[Gaudi]]. The enforced worktree count is now six.
+
 All versions share identical content files at these paths:
 
 ```

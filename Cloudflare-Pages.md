@@ -17,6 +17,8 @@ Eight Cloudflare Pages projects are connected to the same GitHub repo, each watc
 
 ## Adding a Pages Project (reference)
 
+**Pending addition:** `seanmh-gaudi` watches `version/h-gaudi`, builds with `npm run build`, and serves `dist`. Use H's `.nvmrc`. Verify the origin before releasing Worker routing or discovery links. Once provisioned this becomes the ninth project; it is not yet counted as deployed. See [[Gaudi]].
+
 Several projects were added after the original three. Two things to know when another version follows:
 
 - **The project name must match the origin in `worker.js` exactly** — the Worker hardcodes e.g. `seanmh-2d-game.pages.dev`. A mismatch surfaces as a **530** (origin DNS error) on `?v=`, which means routing is fine and only the origin is missing.

@@ -1,5 +1,9 @@
 # Cloudflare Worker
 
+## Version H integration (release pending)
+
+`h-gaudi` maps to `https://seanmh-gaudi.pages.dev` using the existing portfolio `?v=` and `pv` cookie contract. `a-scroll` remains the default. Preserve H's `seed` parameter when stripping the routing parameter; its mosaic composition depends on it. Local proxy port: 4329. The routing code is committed on `main`, but deploy the H origin before deploying that Worker update. H is absent from the shared switcher and discovered through [[Nexus]]. See [[Gaudi]].
+
 The Worker sits at the edge and routes requests to `seanmh.com` to one of the three portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It owns `/api/*`, deterministic discovery files, and the two stable path namespaces — Version F's `/systems/*` and Version G's `/travel/*` — before any preference-based routing.
 
 **Source:** `worker.js` on the `main` branch
