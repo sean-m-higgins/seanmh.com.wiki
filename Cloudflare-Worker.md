@@ -1,10 +1,10 @@
 # Cloudflare Worker
 
-## Version H integration (release pending)
+## Version H integration
 
-`h-gaudi` maps to `https://seanmh-gaudi.pages.dev` using the existing portfolio `?v=` and `pv` cookie contract. `a-scroll` remains the default. Preserve H's `seed` parameter when stripping the routing parameter; its mosaic composition depends on it. Local proxy port: 4329. The routing code is committed on `main`, but deploy the H origin before deploying that Worker update. H is absent from the shared switcher and discovered through [[Nexus]]. See [[Gaudi]].
+`h-gaudi` maps to `https://seanmh-gaudi.pages.dev` using the existing portfolio `?v=` and `pv` cookie contract. `a-scroll` remains the default. Preserve H's `seed` parameter when stripping the routing parameter; its mosaic composition depends on it. Local proxy port: 4329. H is absent from the shared switcher and discovered through [[Nexus]]. Worker version `035922bc-9196-4180-ae65-3c9e0c9ec1db` was deployed and smoke-tested September 21, 2026. See [[Gaudi]].
 
-The Worker sits at the edge and routes requests to `seanmh.com` to one of the three portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It owns `/api/*`, deterministic discovery files, and the two stable path namespaces — Version F's `/systems/*` and Version G's `/travel/*` — before any preference-based routing.
+The Worker sits at the edge and routes requests to `seanmh.com` to one of four portfolio Cloudflare Pages origins (plus the manual-only [[Nexus]], [[Halfpipe Game]] and [[Counter Game]] origins). Visitors who express no preference all get **`a-scroll`**; the others are reached by an explicit `?v=` or a sticky cookie. It owns `/api/*`, deterministic discovery files, and the two stable path namespaces — Version F's `/systems/*` and Version G's `/travel/*` — before any preference-based routing.
 
 **Source:** `worker.js` on the `main` branch
 
@@ -29,7 +29,7 @@ The Worker sits at the edge and routes requests to `seanmh.com` to one of the th
 
 Two lists back this in `worker.js`:
 
-- `VERSIONS` — the three portfolio origins (`a-scroll`, `b-card`, `c-terminal`). `DEFAULT_VERSION` is `VERSIONS[0]`, so **keep `a-scroll` first**; it is the only version ever served to someone who did not ask for it.
+- `VERSIONS` — the four portfolio origins (`a-scroll`, `b-card`, `c-terminal`, `h-gaudi`). `DEFAULT_VERSION` is `VERSIONS[0]`, so **keep `a-scroll` first**; it is the only version ever served to someone who did not ask for it.
 - `ROUTABLE = [...VERSIONS, NEXUS, GAME, GAME_2D]` — everything the Worker will proxy when named explicitly. `findVersion()` (used for both `?v=` and the `pv` cookie) resolves against this, so `?v=nexus` routes to `seanmh-nexus.pages.dev`, `?v=d-3d-game` to `seanmh-3d-game.pages.dev`, and `?v=e-2d-game` to `seanmh-2d-game.pages.dev`, each with a sticky cookie.
 
 The [[Nexus]] and the [[Halfpipe Game]] are therefore reachable **only** by explicit `?v=` — never served by default. Their behavior (cookie stickiness, exclusion from the default) is covered by `test/worker.test.js`, alongside a test asserting that a visitor with no preference always lands on `a-scroll`.

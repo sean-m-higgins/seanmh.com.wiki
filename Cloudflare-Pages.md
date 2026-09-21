@@ -1,6 +1,6 @@
 # Cloudflare Pages
 
-Eight Cloudflare Pages projects are connected to the same GitHub repo, each watching a different branch.
+Nine Cloudflare Pages projects are connected to the same GitHub repo, each watching a different branch.
 
 ## Projects
 
@@ -14,10 +14,9 @@ Eight Cloudflare Pages projects are connected to the same GitHub repo, each watc
 | seanmh-2d-game | `version/e-2d-game` | `npm run build` | `dist` | seanmh-2d-game.pages.dev (see [[Counter Game]]) |
 | seanmh-blueprint | `version/f-blueprint` | `npm run build` | `dist` | seanmh-blueprint.pages.dev (see [[Blueprint]]; public through `/systems/`) |
 | seanmh-travel | `version/g-travel` | `npm run build` | `dist` | seanmh-travel.pages.dev (see [[Travel]]; public through `/travel/`) |
+| seanmh-gaudi | `version/h-gaudi` | `npm run build` | `dist` | seanmh-gaudi.pages.dev (see [[Gaudi]]; public through `/?v=h-gaudi`) |
 
 ## Adding a Pages Project (reference)
-
-**Pending addition:** `seanmh-gaudi` watches `version/h-gaudi`, builds with `npm run build`, and serves `dist`. Use H's `.nvmrc`. Verify the origin before releasing Worker routing or discovery links. Once provisioned this becomes the ninth project; it is not yet counted as deployed. See [[Gaudi]].
 
 Several projects were added after the original three. Two things to know when another version follows:
 

@@ -16,7 +16,7 @@ Visitor → seanmh.com (Cloudflare DNS)
 
 ## Pages
 
-- [[Gaudi]] — Casa Higgins, a seven-room architectural portrait on `version/h-gaudi`; checkpoint pushed, production release pending
+- [[Gaudi]] — Casa Higgins, a live seven-room architectural portrait on `version/h-gaudi`, discovered through the Nexus
 
 - [[Architecture]] — Services, DNS, infrastructure overview
 - [[Branching Strategy]] — Branch layout, content contract, syncing content across versions

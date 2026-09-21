@@ -2,7 +2,7 @@
 
 Casa Higgins is a seven-room house for Sean's software, woodworking, art, and Eagle Scout ramp project, inspired by Antoni Gaudí and the procedural storytelling documented in the repository's `.inspiration` survey of Kengo Works. It is an alternate portfolio presentation, selected with `/?v=h-gaudi`, with the same preference-cookie contract as Scroll, Card, and Terminal. Scroll remains the default.
 
-**Status:** checkpoint committed and pushed on `version/h-gaudi`; production origin and release remain pending. Planned Cloudflare Pages project: `seanmh-gaudi`. Worktree: `wt/h-gaudi`. Local preview port: `4329`.
+**Status:** live since September 21, 2026. Cloudflare Pages project: `seanmh-gaudi`. Public route: `https://seanmh.com/?v=h-gaudi`. Worktree: `wt/h-gaudi`. Local preview port: `4329`.
 
 ## Experience
 
@@ -26,11 +26,8 @@ There are six patterns, six glaze palettes, and three outer forms: 108 combinati
 
 The branch's `docs/design.md` documents references, material tokens, typography, geometry, interaction, and original asset provenance. `docs/verification.md` records measured checks and limitations. The checkpoint passes Astro validation, 13 unit tests, and its production build. Chromium and WebKit pass the collection navigation, Nexus-return, ramp, overflow, and automated WCAG A/AA checks at 360, 540, 768, and 1440px. Firefox remains unverified on the current host because Playwright could not create its profile. `scripts/studies.mjs` captures comparative compositions; `scripts/visual-qa.mjs --all` runs the broader browser suite; `scripts/capture.mjs` creates the social image and walkthrough. Screenshots and recordings live in gitignored `artifacts/`.
 
-## Release order and rollback
+## Deployment record and rollback
 
-1. Create a Git-connected Cloudflare Pages project `seanmh-gaudi` watching `version/h-gaudi`, with `npm run build` and output `dist`. Match the branch's Node version.
-2. Verify its direct origin, static assets, responsive layout, fallback behavior, and 404.
-3. Release main Worker routing and Blueprint inventory changes. Nexus already contains the H portal; the shared switcher deliberately does not. Verify `/?v=h-gaudi&seed=42` returns 200 with `X-Portfolio-Version: h-gaudi` and correct cookie behavior.
-4. Confirm a new visitor still receives Scroll, and `/systems/`, `/travel/`, and `/card` retain their contracts.
+The Git-connected `seanmh-gaudi` Pages project watches `version/h-gaudi`, runs `npm run build`, and publishes `dist`. The origin returned 200 before the public route was enabled. Wrangler deployed Worker version `035922bc-9196-4180-ae65-3c9e0c9ec1db` on September 21, 2026. A live request to `/?v=h-gaudi&seed=42` returned 200 with `X-Portfolio-Version: h-gaudi` and the correct cookie; an anonymous `/` request still returned `a-scroll`. Nexus contains the H portal and the shared switcher deliberately does not.
 
-Record deployment IDs before marking production complete. Roll back the discovery and Worker integration if H is unhealthy; retain the independently deployed origin and branch for diagnosis. No database migration is involved.
+If H becomes unhealthy, roll the Worker back to its prior version or remove the H routing entry while retaining the independently deployed origin and branch for diagnosis. No database migration is involved.
