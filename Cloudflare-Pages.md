@@ -15,6 +15,7 @@ Nine Cloudflare Pages projects are connected to the same GitHub repo, each watch
 | seanmh-blueprint | `version/f-blueprint` | `npm run build` | `dist` | seanmh-blueprint.pages.dev (see [[Blueprint]]; public through `/systems/`) |
 | seanmh-travel | `version/g-travel` | `npm run build` | `dist` | seanmh-travel.pages.dev (see [[Travel]]; public through `/travel/`) |
 | seanmh-gaudi | `version/h-gaudi` | `npm run build` | `dist` | seanmh-gaudi.pages.dev (see [[Gaudi]]; public through `/?v=h-gaudi`) |
+| seanmh-films | `version/i-films` | `npm run build` | `dist` | seanmh-films.pages.dev (see [[Films]]; public through `/films/`) |
 
 ## Adding a Pages Project (reference)
 

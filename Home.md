@@ -1,12 +1,13 @@
 # seanmh.com Wiki
 
-seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain. **`a-scroll` is the canonical version** — everyone who arrives without a preference gets it — and the other two are reached by an explicit `?v=` or the in-page [[Version Switcher]]. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Three standalone experiments are never served by default: [[Nexus]], the [[Halfpipe Game]], and the [[Counter Game]]. [[Blueprint]] is Version F, a public systems case study with its own stable `/systems/` path, and [[Travel]] is Version G, a travel archive at `/travel/`.
+seanmh.com is a multi-version portfolio site. Three visual versions of the same portfolio are served from the same domain. **`a-scroll` is the canonical version** — everyone who arrives without a preference gets it — and the other two are reached by an explicit `?v=` or the in-page [[Version Switcher]]. A Cloudflare Worker handles routing, and each version is deployed independently via Cloudflare Pages. Three standalone experiments are never served by default: [[Nexus]], the [[Halfpipe Game]], and the [[Counter Game]]. [[Blueprint]] is Version F, a public systems case study with its own stable `/systems/` path, [[Travel]] is Version G, a travel archive at `/travel/`, and [[Films]] is Version I, a collection of short films at `/films/`.
 
 ```
 Visitor → seanmh.com (Cloudflare DNS)
        → Cloudflare Worker
        → /systems/* → seanmh-blueprint.pages.dev (path-owned; no version cookie)
        → /travel/*  → seanmh-travel.pages.dev    (path-owned; no version cookie)
+       → /films/*   → seanmh-films.pages.dev     (path-owned; no version cookie)
        → everything else → resolves version and session preference
        → Proxies to one of:
            ├── seanmh-scroll.pages.dev   (version/a-scroll)  ← default
@@ -36,3 +37,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Counter Game]] — 2D boxing score-attack game (Canvas 2D, no three.js) on `version/e-2d-game`; separate KV leaderboard via `/api/score/boxing`; manual-only like Nexus
 - [[Blueprint]] — accessible living architecture map on `version/f-blueprint`; public at `/systems/` and linked from Nexus
 - [[Travel]] — interactive globe and travel journals on `version/g-travel`; public at `/travel/` and linked from Nexus
+- [[Films]] — *from life*, short films drawn in code from build photos on `version/i-films`; public at `/films/` and linked from Nexus

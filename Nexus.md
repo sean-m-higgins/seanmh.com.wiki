@@ -4,7 +4,7 @@
 
 Nexus auto-deploys to `seanmh-nexus.pages.dev` and is reached through `/?v=nexus`. It is in the Worker's manual-only `ROUTABLE` collection but never in the default `VERSIONS` collection.
 
-> **Documentation verification — September 21, 2026:** compared with the current `version/nexus` working tree. This page includes the completed glass-orb redesign, orbital carousel and ambient field, Blueprint, Travel, and the Casa Higgins portal. Remaining hardening work is tracked in `plans/plan.html` rather than another Nexus plan.
+> **Documentation verification — September 21, 2026:** compared with the current `version/nexus` working tree. This page includes the completed glass-orb redesign, orbital carousel and ambient field, Blueprint, Travel, and the Casa Higgins portal. The Films orb and moons were added November 17, 2026. Remaining hardening work is tracked in `plans/plan.html` rather than another Nexus plan.
 
 ## Destinations
 
@@ -20,8 +20,13 @@ The typed `src/content/versions.ts` catalog drives the page labels, accessible f
 | Blueprint | animated systems drawing | `/systems/` |
 | Travel | miniature globe and North Atlantic route | `/travel/` |
 | Casa Higgins | catenary arches, branching columns, and ceramic color | `/?v=h-gaudi` |
+| Films | square paper frames drifting forward, each drawing a film's subject in a boiling pencil line | `/films/` |
 
 The `href` field is explicit because Blueprint and Travel are path-owned content while Casa Higgins uses a version preference. Casa Higgins is intentionally absent from the shared portfolio switcher: Nexus is its discovery surface, and its own masthead has a direct return control. Adding another destination requires one catalog entry and one interior builder.
+
+### Films moons
+
+Films is the one destination with children. Beneath its orb, one small glass moon per film (`grain`, `gesso`, `ramp`, `sunny`) links to `/films/<slug>/`, with real links under the label for keyboard and touch, and nested links in both fallbacks. The optional `children` field is a static copy of the films catalog on `version/i-films`, so it must be updated whenever a film ships there. It is currently ahead: the `sunny` moon links to `/films/sunny/`, which 404s until sunny is added to the films catalog. See [[Films]].
 
 ## Scene architecture
 
@@ -47,4 +52,4 @@ Renderer-construction failure after a successful capability probe and runtime `w
 
 ## Local development
 
-Use Node 22.12 or newer, then run `npm run check` and `npm run build`. For same-origin navigation with all destinations, preview Nexus on port 4325, Blueprint on 4327, Travel on 4328, Casa Higgins on 4329, and run `scripts/dev-proxy.mjs` from the main worktree.
+Use Node 22.12 or newer, then run `npm run check` and `npm run build`. For same-origin navigation with all destinations, preview Nexus on port 4325, Blueprint on 4327, Travel on 4328, Casa Higgins on 4329, Films on 4330, and run `scripts/dev-proxy.mjs` from the main worktree.

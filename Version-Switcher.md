@@ -74,6 +74,8 @@ The component stays byte-identical across the five branches `scripts/check-share
 
 Neither appears as a pill. They are path namespaces, not selectable versions, so their dial offers Scroll, Card and Terminal while the core glyph shows where the visitor is standing (`⊞` for Blueprint, `⊕` for Travel).
 
+[[Films]], the third path app, does not render the dial at all; its masthead links back to the portfolio instead. The shared component sits in its tree unused, outside `check-shared.mjs`.
+
 ## How Switching Works
 
 1. Clicking a non-current version navigates to `/?v=<name>` (e.g. `/?v=b-card`).
