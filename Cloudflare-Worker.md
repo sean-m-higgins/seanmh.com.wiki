@@ -52,7 +52,7 @@ The Worker also rewrites relative `Location` headers back under the public prefi
 
 [[Films]] is the third path app and resolves exactly like Blueprint: `/films` permanently redirects to `/films/`, the namespace is proxied to `seanmh-films.pages.dev` with the prefix stripped, the origin's `noindex` and any upstream cookie are removed, and `X-Portfolio-Version: i-films` is returned. There is no `?v=i-films` alias. The sitemap index lists `/films/sitemap-0.xml`.
 
-Request headers are forwarded untouched, so an MP4 `Range` request reaches the origin as sent. The origin currently answers it with a full `200`, not a `206`; see the Media section of [[Films]].
+MP4s are the one exception to plain proxying. Cloudflare Pages ignores `Range`, so `GET /films/*.mp4` is answered from the Workers Cache API instead: the Worker reads the origin's `ETag` with a `HEAD`, stores the whole file once per data centre under `<path>?etag=<etag>`, and lets `cache.match()` return a `206` for the requested range (or a `304` for a matching `If-None-Match`). The edge copy is immutable per ETag; the response to the browser stays `public, max-age=0, must-revalidate`. Without an ETag, or on any failure, the request falls back to the plain proxy. See the Media section of [[Films]].
 
 Deployed November 17, 2026 from `main` commit `59f6099` and smoke-tested: `/films/` and `/films/grain/` return 200 with `X-Portfolio-Version: i-films` and no `pv`, `/films` returns 308, and `/`, `/?v=h-gaudi`, `/travel/` and `/systems/` were unchanged.
 

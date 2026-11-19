@@ -45,7 +45,7 @@ These are copies of each film's share loop, not embeds, so a re-rendered loop ha
 
 Each film ships as `public/<slug>.mp4`, `<slug>-poster.webp`, and a 720 px share loop as `<slug>-loop.mp4` and `<slug>-loop.gif`, served at `/films/<slug>.mp4` and so on. The how-tos also ship `<slug>.vtt` chapters. Each MP4 must be **20 MiB or less** (Pages rejects files over 25 MiB), and the release renderer enforces it.
 
-**Byte ranges are not honoured.** As of November 19, 2026 (first seen November 17) the Pages origin answers a `Range` request for an MP4 with a full `200` instead of a `206`, on `pages.dev` directly as well as through the Worker. The Worker forwards `Range` untouched (covered by `test/worker.test.js`), so the fix belongs at the origin or in moving the media to R2 behind the Worker, which the films plan names as the fallback.
+**Seeking goes through the edge cache.** Cloudflare Pages ignores `Range` on every file and always answers `200` with the whole body, so a `<video>` served straight from it cannot seek without downloading everything. For `GET /films/*.mp4` the [[Cloudflare Worker]] instead asks the origin for the file's `ETag` (a `HEAD`), stores the whole MP4 once in the Workers Cache API under `<path>?etag=<etag>`, and lets `cache.match()` cut the requested range into a `206` (or answer `If-None-Match` with `304`). A film re-rendered under the same name has a new ETag and so a new entry. If the origin has no ETag, the fetch fails, or the cache misses after a store, the request falls back to the plain proxy. The cache is per data centre, so the first request for a film in each location waits while the whole file is stored. R2 was the planned fallback, but it is not enabled on the account and is not needed.
 
 ## The pipeline
 
@@ -61,9 +61,39 @@ sunny is modelled, rigged, lit and animated in Blender 5.3 entirely from Python 
 
 The branch `README.md` holds the film module contract, the measured facts per film, and the render commands for both pipelines.
 
-## Reference photos
+## The series grammar
 
-The photographs are reference only. They stay in `~/SoftLot/MyWebsite/film-refs/` or the gitignored `incoming/` and never enter git or a deploy.
+**from life** is a drawing term: drawn from direct observation. Every film is made from Sean's own photos or videos of something real; nothing is invented. Titles are lowercase against sentence-case chrome. The form follows the Kengo Works films (`dew`, `answer`) surveyed in `.inspiration`.
+
+- **Frame.** 1080 × 1080, 24 fps, silent, about 45–90 s. Motion is on twos: drawn films reseed their line jitter every second frame so the line boils; sunny holds each pose for two frames like stop motion.
+- **The anchor.** One element holds a fixed screen position for the whole film, and cuts match on it. grain uses a carpenter's pencil mark, gesso the canvas rectangle, and sunny a patch of light.
+- **Two registers** in the drawn films: warm *bench* scenes that show the making, and navy *drawing* scenes that carry measurements, cut lists and plans.
+- **One look per film**, on one shared toolkit: grain is etched coloured pencil, gesso is impasto with raking light, ramp is lit cut paper, sunny is a felt-and-card miniature.
+- **Rationed words.** At most about 12 real words per film, lowercase, no more than four per caption; how-to captions are step verbs (*measure twice*). Dimensions may appear as drawn callouts.
+- **Shape.** The last frame rhymes with the first; each film is built backwards from its final image.
+- **Signature.** Each film signs itself on its last frame: `<title> · claude <model> · <year>`. The wall label credits the same model.
+- **Film and page split the job.** The film carries the sequence and the feeling; the page carries the recipe (materials, tools, chapter links into the film) or, for a story or portrait, the synopsis and facts.
+
+## Making a film
+
+Each film runs through gates, and Sean approves each one before the next starts:
+
+1. **Intake.** Photos or video go in the gitignored `incoming/<slug>/` or `~/SoftLot/MyWebsite/film-refs/<slug>/`, as reference copies (video as contact sheets and key frames).
+2. **Photo log and facts.** Record what each source shows. **No fact is drawn until Sean has confirmed it.**
+3. **Storyboard.** Every scene with its duration, register, caption, anchor position and source. It stays local.
+4. **Style frames.** Three finished stills in candidate looks; Sean picks one.
+5. **The film and its release render**, within the 20 MiB budget, with poster, loop and (for a how-to) chapters.
+6. **Release**, following [Adding a film](#adding-a-film).
+
+Per film, Sean provides 15–40 photos (or video) that cover every step, a facts sheet (dimensions, materials, dates, people, whatever the film will state), and the model to credit. The session prompts in `seanmh.com/prompts/` start every film session: `00-shared-brief.md` first, then the film's own prompt.
+
+## Guardrails
+
+- Reference photos and videos never enter git, a deploy, or a frame of a film.
+- No faces or likeness of a person; Sean appears as hands or socks at most.
+- No link to a film is published before its page is live.
+- The path app never reads or sets `pv`, and `a-scroll` stays the canonical default.
+- Every committed MP4 stays within 20 MiB.
 
 ## Local development
 
@@ -85,3 +115,4 @@ Run `scripts/dev-proxy.mjs` from the `main` checkout to see it at `http://localh
 2. Add its entry to `src/content/films.ts` (and the `slug` union); the collection page's count copy is hand-written, so update it too.
 3. Push `version/i-films` (a production deploy) and confirm `/films/<slug>/` returns 200.
 4. Only then add a moon to the Films entry in the Nexus catalog (`version/nexus`, `src/content/versions.ts`), which is a static copy of the films catalog, and push `version/nexus`. A moon pushed first links to a 404.
+5. If the film's loop should appear on Casa Higgins or Scroll, copy it there (`h-gaudi` `public/film-previews/`, `a-scroll` `public/media/`); those are copies, not links to `/films/`.
