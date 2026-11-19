@@ -24,7 +24,16 @@ The Worker went live with the films path on November 17, 2026 (`main` commit `59
 | `ramp` | a portable wheelchair ramp, made as an Eagle Scout project | story | 89 s | lit cut-paper relief, moving on twos |
 | `sunny` | a day with Sunny, the tripod cat | portrait | 62.5 s | felt-and-card miniature, built and rendered in Blender, posed on twos |
 
-sunny was released on November 19, 2026. It is the first film made in Blender rather than drawn on a canvas, and the first **portrait**: the wall says "Made by" instead of "Drawn by", and the notes under it are a synopsis. Sunny is a tripod cat (no right hind leg, a bob tail), and the model and all three gaits are built that way.
+sunny was released on November 19, 2026. It is the first film made in Blender rather than drawn on a canvas, and the first **portrait**: the wall says "Made by" instead of "Drawn by", and the notes under it are a synopsis.
+
+### sunny, as designed
+
+- **Subject.** One day with Sunny in the apartment, from the first patch of morning sun to a nap in the last one, in nine scenes: morning, hello, throw, fetch, feather, hallway, window, lamp, sunny. Every beat is a moment in Sean's own videos of him (in `~/SoftLot/MyWebsite/film-sunny-pics/`, with contact sheets in `film-refs/sunny/`); the day's order is the film's own.
+- **Sunny is a tripod.** No right hind leg (the hip is a smooth round), a stronger left hind leg nearer the midline, and a two-segment bob tail. He hops: the front legs step in turn and the one hind leg skips forward. The three gaits are a hopping walk, a rocking canter and a one-leg-launch gallop, each giving every paw stance travel in proportion to its own duty so no paw slides. The grey cat in the hallway keeps four legs and a full tail.
+- **The anchor and the clock.** A patch of light in every scene; its colour carries the day from pale gold through white noon, amber, blue dusk and a violet-and-red lamp to one last warm patch. The film opens on the empty patch and ends in it with Sunny asleep.
+- **The look.** Look A, a felt miniature with card sets and shallow depth of field, chosen over papercraft (lost the coat markings) and toon (lost the sun patch). A later pass added fur that carries the markings, a mouth, wood floors, looped rugs, dust in the air for visible light, and a bloom and vignette grade.
+- **People.** Sean appears only as a pair of purple socks and a hand on a wand.
+- **The share loop** is the feather leap from scene 5.
 
 ### Where the films appear elsewhere
 
