@@ -26,7 +26,7 @@ The `href` field is explicit because Blueprint and Travel are path-owned content
 
 ### Films moons
 
-Films is the one destination with children. Beneath its orb, one small glass moon per film (`grain`, `gesso`, `ramp`, `sunny`) links to `/films/<slug>/`, with real links under the label for keyboard and touch, and nested links in both fallbacks. The optional `children` field is a static copy of the films catalog on `version/i-films`, so it must be updated whenever a film ships there. It is currently ahead: the `sunny` moon links to `/films/sunny/`, which 404s until sunny is added to the films catalog. See [[Films]].
+Films is the one destination with children. Beneath its orb, one small glass moon per film (`grain`, `gesso`, `ramp`, `sunny`) links to `/films/<slug>/`, with real links under the label for keyboard and touch, and nested links in both fallbacks. The optional `children` field is a static copy of the films catalog on `version/i-films`, so it must be updated whenever a film ships there. Add a moon only after its film page is live, or it links to a 404. All four moons link to live film pages as of November 19, 2026. See [[Films]].
 
 ## Scene architecture
 

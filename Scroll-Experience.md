@@ -18,7 +18,7 @@ Distinct features have their own pages: [[Intro Loader]] (the boxing sparring lo
 | `src/styles/scroll.css` | Lenis required styles, scroll progress bar, magnetic-element transition override, magnetic capture ring |
 | `src/styles/global.css` | `--font-handwriting` (Caveat) theme token, page-level `overflow-x-clip`, loader finish keyframes |
 | `src/content/about.ts` | a-scroll-only content: `currentFocus`, `differentiators` (Highlights), `testimonials` (quotes) |
-| Components | Carry `data-*` hooks (`data-hero-*`, `data-sh-*`, `data-about-*`, `data-currently`, `data-art`, `data-exp-*`, `data-highlight`, `data-quote`, `data-table-photo`, `data-sunny-cute`, `data-sunny-spin`, `data-boxing`/`data-glove`, `data-contact-line`, `data-magnetic`) — no animation logic in markup |
+| Components | Carry `data-*` hooks (`data-hero-*`, `data-sh-*`, `data-about-*`, `data-currently`, `data-art`, `data-exp-*`, `data-highlight`, `data-quote`, `data-table-photo`, `data-sunny-cute`, `data-sunny-spin`, `data-boxing`/`data-glove`, `data-contact-line`, `data-magnetic`, `data-film-*`) — no animation logic in markup |
 
 `BaseLayout.astro` calls `initScroll()` on load and `astro:page-load`, and `destroyScroll()` on `astro:before-swap`. Fonts include **Caveat** (handwriting) alongside Inter and JetBrains Mono.
 
@@ -55,6 +55,16 @@ Testimonials render as tilted, off-center **handwritten notes** (Caveat, accent 
 ## Sunny decorations
 
 Five Sunny photos beyond the headshot: on the table (`sunny.png`), curled beside the Contact title (`sunny-cute`, scroll-reveal via `data-sunny-cute`), leaning on the contact form inputs (`sunny-wall`), a close-up at the Highlights left edge (`sunny-face`), and a rose-tinted one rotating slowly below Experience (`sunny-red`, `data-sunny-spin` → CSS spin in `scroll.css`). Edge/margin decorations are gated `xl:block` (only where the centered `max-w-4xl` sections leave real margin); in-flow ones (`sunny-cute`, `sunny-red`) show at all sizes.
+
+## Sunny film coda
+
+Added November 19, 2026. After Contact, a coda (`SunnyFilm.astro`, `#sunny`) plays the feather-leap loop from the [[Films]] version's `sunny` and links to `/films/sunny/`. The loop and its poster are copied into `public/media/` (`sunny-loop.mp4`, 160 KB), not loaded from `/films/`.
+
+- **Separator:** the feather wand from the loop. Its string (an SVG path with `pathLength="1"`) draws in from off the right edge as you scroll (`data-film-string`, scrubbed `stroke-dashoffset` tweened as an attribute so it doesn't snap), and a felt lure drops onto its end once the line is about 96% drawn (`data-film-lure`), then sways (`data-lure-sway`, CSS in `scroll.css`). There are separate wide and phone compositions so the stroke keeps its weight.
+- **Film:** the frame (`data-film-frame`) is uncovered bottom-up with a `clip-path` inset, leaving room for its coral glow. The video autoplays muted and loops.
+- **Reduced motion:** the loop does not autoplay; it holds the first frame and shows controls. The string is simply drawn and the lure hangs still. Without JavaScript everything is visible and the loop autoplays.
+
+The same change removed the footer's Nexus link; the footer now links only to the System blueprint (`/systems/`). Nexus is still reachable from the dial's launcher.
 
 ## Pointer interactions
 

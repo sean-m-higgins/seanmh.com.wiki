@@ -37,4 +37,4 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Counter Game]] — 2D boxing score-attack game (Canvas 2D, no three.js) on `version/e-2d-game`; separate KV leaderboard via `/api/score/boxing`; manual-only like Nexus
 - [[Blueprint]] — accessible living architecture map on `version/f-blueprint`; public at `/systems/` and linked from Nexus
 - [[Travel]] — interactive globe and travel journals on `version/g-travel`; public at `/travel/` and linked from Nexus
-- [[Films]] — *from life*, short films drawn in code from build photos on `version/i-films`; public at `/films/` and linked from Nexus
+- [[Films]] — *from life*, four short films made in code from Sean's own photos and videos on `version/i-films`; public at `/films/` and linked from Nexus, Casa Higgins and Scroll
