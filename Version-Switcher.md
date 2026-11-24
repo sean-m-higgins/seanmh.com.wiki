@@ -48,6 +48,7 @@ Key implementation details, all in `VersionSwitcher.astro`:
 - **Trigger:** the inline script toggles a `.nexus-active` class on the launcher on `mouseenter`/`focusin` of the dial or the launcher (and on touch `.open`), and removes it on leave after a **220ms grace period** — that grace bridges the small gap between the dial and the floating portal so travelling up to click it doesn't drop and restart the animation. All entrance/swirl/bob animations live under `.nexus-active`; the base state is fully dormant. The portal fades back out via a CSS transition when the class is removed.
 - The goo layer (`.nexus-goo` + two `.nexus-blob`s) only performs the liquid pull-away, then fades out; `.nexus-portal` (a `-swirl` conic layer + a `-core` radial-depth layer) blooms in as the button. It's round and centered over the core, so it clears the viewport edge without the offset the old pill needed.
 - `pointer-events` are scoped so only the portal is interactive — the dial underneath stays fully clickable.
+- **Entry hint:** a `.nexus-hint` label inside the launcher, "Click to enter the Nexus ↗", appears up and to the right of the portal while `.nexus-active` is set, so the portal reads as clickable. It keeps the portal's own violet palette on every version, including the ported copies.
 - `prefers-reduced-motion: reduce` skips the liquid and the swirl/bob and just presents the (static) portal above the dial while active. Keyboard focus shows a ring on the portal.
 
 Unlike the dial options, Nexus is **not** a `versions`-array entry and **not** in the Worker's `VERSIONS` — it's a one-way manual link. See [[Nexus]] for why. (The Game pill *is* a `versions` entry but is likewise never served by default — see the glyph table above.)
@@ -62,7 +63,7 @@ Unlike the dial options, Nexus is **not** a `versions`-array entry and **not** i
 | `version/f-blueprint` | `src/layouts/BaseLayout.astro` | ported copy — see [[Blueprint]] |
 | `version/g-travel` | `src/layouts/BaseLayout.astro` | ported copy — see [[Travel]] |
 
-The component stays byte-identical across the five branches `scripts/check-shared.mjs` covers — the three portfolio versions plus both games, which keep the file in their tree without ever rendering it. The layout passes the current version as a prop:
+The component stays byte-identical across the six branches `scripts/check-shared.mjs` covers — the three portfolio versions plus both games and Casa Higgins, which keep the file in their tree without ever rendering it. The layout passes the current version as a prop:
 
 ```astro
 <VersionSwitcher current="c-terminal" />
@@ -133,7 +134,8 @@ The dial script reads this to know the current page when storing transition stat
 Treat the switcher kit as shared infrastructure:
 
 1. Update `src/components/VersionSwitcher.astro` and/or `src/styles/transitions.css` on the `content` branch when possible.
-2. Cherry-pick that one commit to `version/a-scroll`, `version/b-card`, `version/c-terminal`, and `version/d-3d-game`. `version/nexus` is a judgement call: it keeps the files but never imports them and its switcher copy has already diverged, so pick onto it only when the change is worth the merge (the `△` commit applied cleanly and was taken).
-3. Run `node scripts/check-shared.mjs` from the `main` checkout — it enforces byte-identity across the four branches in step 2 and requires a worktree per branch.
-4. Build each branch you touched; the switcher is shared, so a break is a break everywhere.
-5. If adding a new version, update the Worker's `ROUTABLE`/`VERSIONS` arrays, `scripts/dev-proxy.mjs`, the dial's `versions` array *and* its `Props` union, the open dial's `max-width` if the pill count grew, and a `to-<name>` transition flavour in `transitions.css`.
+2. Cherry-pick that one commit to `version/a-scroll`, `version/b-card`, `version/c-terminal`, `version/d-3d-game`, `version/e-2d-game`, and `version/h-gaudi`. `version/nexus` is a judgement call: it keeps the files but never imports them and its switcher copy has already diverged, so pick onto it only when the change is worth the merge (the `△` commit applied cleanly and was taken).
+3. Run `node scripts/check-shared.mjs` from the `main` checkout — it enforces byte-identity across the six branches in step 2 and requires a worktree per branch.
+4. **Port the change by hand to `version/f-blueprint` and `version/g-travel`.** Their copies are outside the check, so nothing flags a missed port: the Nexus entry hint reached every covered branch on November 16, 2026 but not these two until November 24.
+5. Build each branch you touched; the switcher is shared, so a break is a break everywhere.
+6. If adding a new version, update the Worker's `ROUTABLE`/`VERSIONS` arrays, `scripts/dev-proxy.mjs`, the dial's `versions` array *and* its `Props` union, the open dial's `max-width` if the pill count grew, and a `to-<name>` transition flavour in `transitions.css`.
