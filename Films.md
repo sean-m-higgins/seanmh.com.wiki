@@ -23,7 +23,7 @@ The Worker went live with the films path on November 17, 2026 (`main` commit `59
 | `gesso` | a canvas, built and painted in an apartment | how-to | 74 s | impasto with raking light |
 | `ramp` | a portable wheelchair ramp, made as an Eagle Scout project | story | 89 s | lit cut-paper relief, moving on twos |
 | `sunny` | a day with Sunny, the tripod cat | portrait | 62.5 s | felt-and-card miniature, built and rendered in Blender, posed on twos |
-| `purr` | four cats through one day | loop, with sound | 120 s | warm lofi illustration: ink line, cel shading, painted light |
+| `purr` | four cats through one day | loop, with sound | 300 s | warm lofi illustration: ink line, cel shading, painted light |
 
 sunny was released on November 19, 2026. It is the first film made in Blender rather than drawn on a canvas, and the first **portrait**: the wall says "Made by" instead of "Drawn by", and the notes under it are a synopsis.
 
@@ -36,14 +36,15 @@ sunny was released on November 19, 2026. It is the first film made in Blender ra
 - **People.** Sean appears only as a pair of purple socks and a hand on a wand.
 - **The share loop** is the feather leap from scene 5.
 
-purr was released on November 27, 2026. It is the first film with **sound** and the first **loop**: the wall plays it unmuted with `loop`, and the footer says "with sound · loops" instead of "silent".
+purr was released on November 27, 2026. It is the first film with **sound** and the first **loop**: the wall plays it unmuted with `loop`, and the footer says "with sound · loops" instead of "silent". The same day it was remade at five minutes, drawn by Claude Fable 5.2 (the first cut, two minutes long, was Claude Opus 5.5's).
 
 ### purr, as designed
 
-- **Subject.** The cats of Sean's life: Sunny (the tabby, a tripod with a bob, as always), a Russian blue, a black cat and an orange-and-white cat, through one day in eight 15 s scenes: sill, sunpatch, balcony, quilt, rain, box, dusk, night. At night all four sleep together on the sofa. The inspiration was two lofi cat videos in `inspiration/`: one for the structure (one calm cat, one small action, a held camera per shot), one for the look.
+- **Subject.** The cats of Sean's life: Sunny (the tabby, a tripod with a bob, as always), a Russian blue, a black cat and a grey-and-white tabby, through one day in eighteen scenes of 15 s (the rain and the night run 30 s): dawn, sill, breakfast, sunpatch, balcony, garden, quilt, piano, fish, rain, box, sunset, dusk, record, stove, desk, house, night. At night all four sleep together on the sofa and the lamp goes out. The inspiration was two lofi cat videos in `inspiration/`: one for the structure (one calm cat, one small action, a held camera per shot), one for the look.
 - **No seam.** Each scene draws from its own clock and can run before it starts; the last 1.25 s of each scene dissolves into the next, already running, and night dissolves into morning the same way, so the loop point is just a frame of a dissolve.
 - **The look.** Drawn on a canvas in JavaScript: a warm brown ink line, flat colour with a cel-shade crescent and a highlight crescent cut against each scene's light, held sets, blurred near and far planes, and a per-scene light grade. Nothing boils; the cats move on twos.
-- **Sound.** A felt piano with bass and brushes in D♭, 64 BPM, 32 bars, exactly 120 s, four bars per scene. It follows the day (solo piano in the morning and at night, fullest at golden hour) and its last chord turns into its first. Written in Python and numpy (`src/films/purr/music/`); every tail past 120 s is wrapped onto bar 1. Muxed as AAC 160 kb/s at −18 LUFS.
+- **Sound.** A felt piano with bass, brushes, an electric-piano pad, strings and a celesta in D♭, 64 BPM, 80 bars, exactly 300 s, four bars per 15 s. It follows the day (solo piano at dawn and at night, a nocturne on the piano scene, a trio for the record, fullest at golden hour) and its last chord turns into its first. The metronome, the kneading, the pencil taps and the lamp going out land on the beat. Written in Python and numpy (`src/films/purr/music/`); every tail past 300 s is wrapped onto bar 1. Muxed as AAC 128 kb/s at −18 LUFS. Checked by rule and measurement; not yet auditioned by a person.
+- **Budget.** Five minutes at a fixed CRF would be about 30 MiB. Dissolves move on twos, and the release is encoded in two passes to a size (`render-film.mjs --fit 19.5`): 19.45 MiB.
 - **Words.** None, except the credit line written small over the night's last seconds.
 - **The share loop** is the sunpatch scene dissolving into itself (15 s).
 - **Plan:** `plans/film-purr.html` on `main`.
@@ -87,7 +88,7 @@ The branch `README.md` holds the film module contract, the measured facts per fi
 
 **from life** is a drawing term: drawn from direct observation. Every film is made from Sean's own photos or videos of something real; nothing is invented. Titles are lowercase against sentence-case chrome. The form follows the Kengo Works films (`dew`, `answer`) surveyed in `.inspiration`.
 
-- **Frame.** 1080 × 1080, 24 fps, silent (purr, a loop, is the one film with sound), about 45–120 s. Motion is on twos: drawn films reseed their line jitter every second frame so the line boils; sunny holds each pose for two frames like stop motion.
+- **Frame.** 1080 × 1080, 24 fps, silent (purr, a loop, is the one film with sound), about 45–90 s (purr runs five minutes). Motion is on twos: drawn films reseed their line jitter every second frame so the line boils; sunny holds each pose for two frames like stop motion.
 - **The anchor.** One element holds a fixed screen position for the whole film, and cuts match on it. grain uses a carpenter's pencil mark, gesso the canvas rectangle, and sunny a patch of light.
 - **Two registers** in the drawn films: warm *bench* scenes that show the making, and navy *drawing* scenes that carry measurements, cut lists and plans.
 - **One look per film**, on one shared toolkit: grain is etched coloured pencil, gesso is impasto with raking light, ramp is lit cut paper, sunny is a felt-and-card miniature.
