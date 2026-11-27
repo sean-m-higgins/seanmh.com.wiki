@@ -23,6 +23,7 @@ The Worker went live with the films path on November 17, 2026 (`main` commit `59
 | `gesso` | a canvas, built and painted in an apartment | how-to | 74 s | impasto with raking light |
 | `ramp` | a portable wheelchair ramp, made as an Eagle Scout project | story | 89 s | lit cut-paper relief, moving on twos |
 | `sunny` | a day with Sunny, the tripod cat | portrait | 62.5 s | felt-and-card miniature, built and rendered in Blender, posed on twos |
+| `purr` | four cats through one day | loop, with sound | 120 s | warm lofi illustration: ink line, cel shading, painted light |
 
 sunny was released on November 19, 2026. It is the first film made in Blender rather than drawn on a canvas, and the first **portrait**: the wall says "Made by" instead of "Drawn by", and the notes under it are a synopsis.
 
@@ -35,6 +36,18 @@ sunny was released on November 19, 2026. It is the first film made in Blender ra
 - **People.** Sean appears only as a pair of purple socks and a hand on a wand.
 - **The share loop** is the feather leap from scene 5.
 
+purr was released on November 27, 2026. It is the first film with **sound** and the first **loop**: the wall plays it unmuted with `loop`, and the footer says "with sound · loops" instead of "silent".
+
+### purr, as designed
+
+- **Subject.** The cats of Sean's life: Sunny (the tabby, a tripod with a bob, as always), a Russian blue, a black cat and an orange-and-white cat, through one day in eight 15 s scenes: sill, sunpatch, balcony, quilt, rain, box, dusk, night. At night all four sleep together on the sofa. The inspiration was two lofi cat videos in `inspiration/`: one for the structure (one calm cat, one small action, a held camera per shot), one for the look.
+- **No seam.** Each scene draws from its own clock and can run before it starts; the last 1.25 s of each scene dissolves into the next, already running, and night dissolves into morning the same way, so the loop point is just a frame of a dissolve.
+- **The look.** Drawn on a canvas in JavaScript: a warm brown ink line, flat colour with a cel-shade crescent and a highlight crescent cut against each scene's light, held sets, blurred near and far planes, and a per-scene light grade. Nothing boils; the cats move on twos.
+- **Sound.** A felt piano with bass and brushes in D♭, 64 BPM, 32 bars, exactly 120 s, four bars per scene. It follows the day (solo piano in the morning and at night, fullest at golden hour) and its last chord turns into its first. Written in Python and numpy (`src/films/purr/music/`); every tail past 120 s is wrapped onto bar 1. Muxed as AAC 160 kb/s at −18 LUFS.
+- **Words.** None, except the credit line written small over the night's last seconds.
+- **The share loop** is the sunpatch scene dissolving into itself (15 s).
+- **Plan:** `plans/film-purr.html` on `main`.
+
 ### Where the films appear elsewhere
 
 - **[[Nexus]]:** the Films orb, with one glass moon per film linking to `/films/<slug>/`.
@@ -46,7 +59,7 @@ These are copies of each film's share loop, not embeds, so a re-rendered loop ha
 ## Pages
 
 - `/films/` is the collection: a numbered grid of posters, each linking to its film.
-- `/films/<slug>/` is the museum wall (`FilmWall.astro`): a film index sidebar, a wall label ("Short film, 2026", duration, the model that drew it), the 1080 × 1080 silent video with a poster (and a chapters track for a how-to), an `NN / total` counter with previous/next links, and notes under the film — materials, tools and chapters for a how-to, a synopsis and facts for a story or portrait.
+- `/films/<slug>/` is the museum wall (`FilmWall.astro`): a film index sidebar, a wall label ("Short film, 2026", duration, the model that drew it), the 1080 × 1080 video (silent, except purr) with a poster (and a chapters track for a how-to), an `NN / total` counter with previous/next links, and notes under the film — materials, tools and chapters for a how-to, a synopsis and facts for a story or portrait.
 - Each film page carries `og:type video.other`, its poster as the OG image, and `VideoObject` structured data.
 - All pages come from one catalog, `src/content/films.ts`, through a single `[slug]` template.
 
@@ -58,7 +71,7 @@ Each film ships as `public/<slug>.mp4`, `<slug>-poster.webp`, and a 720 px share
 
 ## The pipeline
 
-### Drawn films (grain, gesso, ramp)
+### Drawn films (grain, gesso, ramp, purr)
 
 Every frame is a pure function of the frame index: no `Date`, `Math.random` or `requestAnimationFrame`. A headless Chrome draws each frame on a canvas and pipes PNGs into ffmpeg (`scripts/render-film.mjs`), producing H.264 High, yuv420p, `+faststart` at CRF 20–22.
 
@@ -74,7 +87,7 @@ The branch `README.md` holds the film module contract, the measured facts per fi
 
 **from life** is a drawing term: drawn from direct observation. Every film is made from Sean's own photos or videos of something real; nothing is invented. Titles are lowercase against sentence-case chrome. The form follows the Kengo Works films (`dew`, `answer`) surveyed in `.inspiration`.
 
-- **Frame.** 1080 × 1080, 24 fps, silent, about 45–90 s. Motion is on twos: drawn films reseed their line jitter every second frame so the line boils; sunny holds each pose for two frames like stop motion.
+- **Frame.** 1080 × 1080, 24 fps, silent (purr, a loop, is the one film with sound), about 45–120 s. Motion is on twos: drawn films reseed their line jitter every second frame so the line boils; sunny holds each pose for two frames like stop motion.
 - **The anchor.** One element holds a fixed screen position for the whole film, and cuts match on it. grain uses a carpenter's pencil mark, gesso the canvas rectangle, and sunny a patch of light.
 - **Two registers** in the drawn films: warm *bench* scenes that show the making, and navy *drawing* scenes that carry measurements, cut lists and plans.
 - **One look per film**, on one shared toolkit: grain is etched coloured pencil, gesso is impasto with raking light, ramp is lit cut paper, sunny is a felt-and-card miniature.
