@@ -80,7 +80,7 @@ The local fallback keeps the terminal useful in local development and if the API
 
 There are two implementations of the same contract (`{question, context, secret}` in, Anthropic SSE out, `401` on a bad secret):
 
-- **`worker.js` on `main`** (front router) owns `/api/*` before proxying to the per-version Pages origins, so **at `seanmh.com` this is the handler that runs.** It is secret-gated Claude Sonnet 5 with KV rate limiting. Remember the worker is deployed by pasting into the Cloudflare dashboard — a commit on `main` alone does not change production.
+- **`worker.js` on `main`** (front router) owns `/api/*` before proxying to the per-version Pages origins, so **at `seanmh.com` this is the handler that runs.** It is secret-gated Claude Sonnet 5 with KV rate limiting. A commit on `main` alone does not change production: the Worker goes live only when `npx wrangler deploy` is run from the `main` checkout, after `npx wrangler deploy --dry-run` passes (see [[Cloudflare Worker]]).
 - **`src/pages/api/ask.ts`** (this branch) is the near-identical Astro route. It runs when the c-terminal origin is hit directly (e.g. `seanmh-terminal.pages.dev/api/ask`) and is what `astro dev` serves locally (via `.dev.vars`); at `seanmh.com` it is shadowed by the front worker.
 
 Keep the two in sync when changing the contract. See [[Cloudflare Worker]] for the worker-side guardrails and required bindings.
