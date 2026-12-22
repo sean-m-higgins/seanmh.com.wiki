@@ -1,6 +1,6 @@
 # Halfpipe Game (d-3d-game)
 
-`version/d-3d-game` is a fifth, standalone portfolio version — and the first that isn't a portfolio at all. It's an arcade snowboard halfpipe game: pump the transitions to build speed, launch off the lip, spin and grab in the air, land clean to chain a multiplier, and chase a high score before the run clock bleeds out. The only portfolio content on the page is a corner link back to [[Nexus]] and the other versions.
+[`version/d-3d-game`](https://seanmh.com/?v=d-3d-game) is an opt-in arcade snowboard game. Pump the transitions to build speed, launch off the lip, spin and grab in the air, and land clean to build a multiplier before the clock runs out.
 
 Like [[Nexus]] and [[Card Background]] it's built on [three.js](https://threejs.org), but here the canvas is a full game simulation, not a scene or a background. The original build spec (concept selection, rejected alternatives, phases) lives on the branch as `version-d-3d-game.html`; where it and this page differ, this page is current.
 
@@ -59,7 +59,7 @@ All under `src/scripts/game/` unless noted.
 
 The game sits in the [[Version Switcher]] dial as **`△` Game** on `a-scroll`, `b-card`, and `c-terminal` — a normal `/?v=d-3d-game` link, so the Worker pins the sticky `pv` cookie exactly as it would for any version switch. Arriving plays `vt-game-in` from `transitions.css`: the new page drops in from above under a flash of floodlight (brightness/saturation ramp), the game's counterpart to the terminal's CRT power-on.
 
-The game page itself renders **no dial** — `GameLayout.astro` deliberately omits it, since a fullscreen canvas shouldn't have a floating control eating the corner. The way out is the corner links on the title and game-over screens (back to the nexus, and onward to the 2D ring — see [[Counter Game]]). This mirrors [[Nexus]], which also keeps the shared switcher files without importing them.
+The full-screen game omits the switcher dial. The title, pause, results, and graphics fallback screens all link to the résumé, [[Counter Game]], and [[Nexus]]. Press Escape during a run to reach those links.
 
 Because the switcher kit is shared, the `△` change was made once on `content` and cherry-picked to `a-scroll`, `b-card`, `c-terminal`, `d-3d-game`, and `nexus` — see [[Version Switcher]] → Modifying the Switcher, and note `scripts/check-shared.mjs` now enforces the contract on `version/d-3d-game` too.
 
@@ -93,17 +93,21 @@ Anti-forgery is proportionate (validation, per-IP rate limit, a plausibility cei
 - **No JavaScript:** the title, the reason the game can't run, and the links out are on screen.
 - **Storage blocked:** the game plays, and bests last as long as the page does. Saved data is checked field by field, so one bad value never costs a player their best.
 - **Reduced motion:** no camera shake, field-of-view push, or snowfall; the title holds still, and results show a still of the best trick instead of the replay.
-- **Input:** keyboard-complete, opt-in behind the start button. Losing focus or hiding the tab lets go of every control and pauses. Typing initials never reaches the game.
+- **Input.** Keyboard and touch still work if gamepad access is unavailable or denied. Losing window focus clears keyboard and touch input. Losing pointer capture releases the corresponding touch control. Hiding the tab pauses a live run until the player resumes. Typing initials never steers the rider.
+- **Audio.** A run can start without Web Audio. If only audio capture is unavailable, sound still plays and saved clips are silent.
+- **Results.** Each run opens at the top of the score panel, even after scrolling down to restart on a short screen.
 - **Screen readers:** the canvas is labelled, and tricks and the final score are announced.
 
 ## Performance
+
+As of [`e5843b6`](https://github.com/sean-m-higgins/seanmh.com/commit/e5843b6), paused runs and reduced-motion results draw once and redraw on resize. Audio updates continue. Recording a clip temporarily animates the replay, and an interrupted recording returns to the still under reduced motion. The lab keeps explicit frame-by-frame rendering for tests.
 
 Measured December 22, 2026. `npm run test:bundle` enforces the two size limits.
 
 | | Measured | Limit |
 |---|---|---|
 | JavaScript before the game loads (gzip) | 2.1 KB | 3 KB |
-| Game chunks (gzip) | 324 KB | 420 KB |
+| Game chunks (gzip) | 325 KB | 420 KB |
 
 On the development Mac at high quality, real play held 60 fps: 721 frames in 12 seconds, 2 of them late. The game starts at a quality level for the machine and then follows measured frame time, giving up resolution before detail (`render/quality.ts`).
 
@@ -111,7 +115,7 @@ On the live site the 3D title usually replaced the drawn placeholder 1.3 to 1.5 
 
 ## Testing
 
-306 unit tests (Vitest) cover the frozen physics, replays, trick names, storage, audio, and the leaderboard contract. 27 browser tests (Playwright, real Chrome) cover whole runs, touch, gamepad, both renderers, the leaderboard, no JavaScript, reduced motion, and leaks across restarts.
+306 unit tests (Vitest) cover the frozen physics, replays, trick names, storage, audio, and the leaderboard contract. 29 browser tests (Playwright, real Chrome) cover whole runs, scrolling between runs, touch, gamepad, unavailable audio and gamepad access, both renderers, the leaderboard, no JavaScript, reduced motion, and leaks across restarts.
 
 **Not tested as of December 22, 2026:** real phones, Safari, Firefox, a physical gamepad, or a screen reader. The tests don't run in CI yet.
 
