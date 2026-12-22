@@ -2,9 +2,9 @@
 
 `version/d-3d-game` is a fifth, standalone portfolio version — and the first that isn't a portfolio at all. It's an arcade snowboard halfpipe game: pump the transitions to build speed, launch off the lip, spin and grab in the air, land clean to chain a multiplier, and chase a high score before the run clock bleeds out. The only portfolio content on the page is a corner link back to [[Nexus]] and the other versions.
 
-Like [[Nexus]] and [[Card Background]] it's built on [three.js](https://threejs.org), but here the canvas is a full game simulation, not a scene or a background. The full build spec (concept selection, rejected alternatives, phases) lives on the branch as `version-d-3d-game.html`.
+Like [[Nexus]] and [[Card Background]] it's built on [three.js](https://threejs.org), but here the canvas is a full game simulation, not a scene or a background. The original build spec (concept selection, rejected alternatives, phases) lives on the branch as `version-d-3d-game.html`; where it and this page differ, this page is current.
 
-> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=d-3d-game` proxies to the game (`X-Portfolio-Version: d-3d-game`), the sticky cookie works, the game is never served by default, and `GET /api/score` answers from the deployed Worker.
+> **Deployment status: live.** The rebuilt game (new world, rider, sound, replays, and tests; same physics and scoring) shipped December 22, 2026 as `8f17ab1` and `ae1bc49`. Verified end-to-end on production: `seanmh.com/?v=d-3d-game` proxies to the game (`X-Portfolio-Version: d-3d-game`), the sticky cookie works, the game is never served by default, and `GET /api/score` answers from the deployed Worker.
 > - The **`seanmh-3d-game`** Pages project is git-connected to `version/d-3d-game` and serving [seanmh-3d-game.pages.dev](https://seanmh-3d-game.pages.dev) (created via the Cloudflare API, mirroring the other projects' config; auto-deploys on push).
 > - The [[Version Switcher]] now carries a **`△` Game** pill on every portfolio version, so the game has a real in-page entry point, and arriving at it plays the `vt-game-in` transition. Fully wired.
 >
@@ -16,7 +16,7 @@ The `d-3d-` prefix is deliberate: it left room for a 2D game version, which now 
 
 **Loop:** title → one line of instruction → drop in → ride until the clock runs out → score, personal best, delta → `R` (or tap) to restart instantly. No menu between a death and the next run.
 
-**Controls:** `←`/`→` (or `A`/`D`) steer on the snow and spin in the air. `Space` pumps through the transitions and grabs in the air — same key, different context — and you must **release it before landing** to land clean. On touch: drag to steer/spin, hold the on-screen PUMP button.
+**Controls:** `←`/`→` (or `A`/`D`) steer on the snow and spin in the air. `Space` pumps through the transitions and grabs in the air — same key, different context — and you must **release it before landing** to land clean. On touch: drag to steer/spin, hold the on-screen Pump button. On a gamepad: stick or d-pad to steer/spin, `A` or the right trigger to pump/grab. `P` or `Esc` (Start on a gamepad) pauses, `M` mutes.
 
 **Failure:** the run clock starts at 40s and only clean landings extend it (+2.2s, capped at 60s). Cautious straight airs score almost nothing, so playing safe loses slowly — the design's core rule.
 
@@ -29,7 +29,7 @@ trick = (rotation° × grab_bonus + 60) × air_time
 run   = Σ tricks × landing_chain     (chain +1 per clean landing, resets on bail)
 ```
 
-Rotation scores continuously (a 630 beats a 540 with no authored trick list). Landings resolve as **clean** (within 32° of a flat board), **sketchy** (within 65°, 0.4× points, chain preserved but not grown), or **bail** — over-rotation, holding the grab into the snow, or hucking to flat.
+Rotation scores continuously (a 630 beats a 540 with no authored trick list). Tricks are named after the fact for display only (`sim/tricks.ts`: frontside, backside, alley-oop, and Indy, Mute, Melon or Method); a name never changes the points. Landings resolve as **clean** (within 32° of a flat board), **sketchy** (within 65°, 0.4× points, chain preserved but not grown), or **bail** — over-rotation, holding the grab into the snow, or hucking to flat.
 
 ## Physics Model
 
@@ -37,23 +37,23 @@ All gameplay lives in the pipe's 2D cross-section (the pipe is uniform along z; 
 
 Simulation runs at a fixed 120 Hz step decoupled from render, is fully deterministic (no physics engine, no randomness — the seeded PRNG only drives cosmetic decor, re-seeded daily), and pauses when the tab is hidden.
 
+**Physics, scoring, and the clock are frozen.** Replays, the ghost, and every score on the leaderboard depend on them. A run is stored as its inputs alone and plays back exactly; `test/golden.test.ts` fails if a run changes by a single bit.
+
 ## Files
 
-| File | Role |
-|---|---|
-| `src/pages/index.astro` | Shell: canvas + HUD + screens, minimal |
-| `src/layouts/GameLayout.astro` | Fullscreen dark layout (no nav/footer); `BaseLayout` untouched for 404 |
-| `src/components/GameCanvas.astro` | Canvas, WebGL-fallback card, and the bootstrap that lazy-loads the game chunk behind the start button |
-| `src/components/StartScreen.astro`, `Hud.astro`, `GameOver.astro` | DOM screens/HUD (the canvas draws the world; HTML draws everything you read) |
-| `src/scripts/game/main.ts` | Game loop, phase dispatch, scoring/clock wiring, restart |
-| `src/scripts/game/pipe.ts` | Cross-section math + constants |
-| `src/scripts/game/rider.ts`, `air.ts` | Surface physics + launch; air physics, spin/grab, landing resolution |
-| `src/scripts/game/scoring.ts`, `state.ts`, `tuning.ts` | Trick valuation; run state; **every feel-critical number in one file** |
-| `src/scripts/game/scene.ts` | three.js world: pipe mesh, coping, decor, snowfall, rider, camera |
-| `src/scripts/game/input.ts`, `hud.ts`, `storage.ts`, `rng.ts` | Keyboard+touch input, DOM binding, localStorage bests, seeded PRNG |
-| `src/scripts/game/leaderboard.ts` | `/api/score` client + game-over panel logic |
+All under `src/scripts/game/` unless noted.
 
-In dev builds `window.__hp` exposes `st()` (live run state), `input`, and `debug.{scene,camera,renderer}` for scripted playtesting.
+| Path | Role |
+|---|---|
+| `sim/` | The game itself: pure, deterministic, no DOM. Pipe math, surface and air physics, scoring, clock, trick names, recordings, and the autopilot. `tuning.ts` holds every feel-critical number |
+| `render/` | Draws it. `stage.ts` owns the renderer and frame order; each piece of the world is a part (`part.ts`) that reads the same frame and events. `world/` is sky, snow, venue, and effects; `rider/` is the rider; `quality.ts` picks and adjusts the quality level |
+| `audio/` | Music, crowd, and board sounds, all synthesised |
+| `ui/` | The DOM: HUD, results, input, hints, storage, leaderboard, video clip |
+| `main.ts` | Joins them: loop, screens, ghost, replay |
+| `src/components/` | `StartScreen`, `Hud`, `PauseScreen`, `GameOver`, `Wordmark`, `Backdrop`, and `GameCanvas` (canvas, fallback card, lazy load) |
+| `src/layouts/GameLayout.astro` | Fullscreen dark layout, no nav or footer |
+
+`/#lab` freezes the game and exposes `window.__lab` to put it in an exact state, for the browser tests and screenshots. `/#lab&webgl&quality=low` also forces the WebGL2 path and a quality level.
 
 ## Getting In and Out
 
@@ -65,34 +65,66 @@ Because the switcher kit is shared, the `△` change was made once on `content` 
 
 ## Look
 
-Night superpipe under floodlights, kept inside the site's design system: cool desaturated snow, `#0b0d1a` sky, and the accent indigo `#6366f1` as the only saturated colour (coping glow, board, HUD accents). All geometry is code-generated low-poly flat-shaded — no models, no textures, no shadow maps. Fog is deliberately a touch *lighter* than the sky so the pipe corridor fades into a horizon haze instead of a dark pit.
+A night superpipe under floodlights: `#0b0d1a` sky, cool snow, and the accent indigo `#6366f1`, with aurora teal `#86f0cb` for being ahead of your best and lamp orange `#ffc49b` for trouble. Type is Archivo, one variable family where width is the volume, self-hosted by Astro's font support.
+
+**The mountain wakes up as the chain grows.** One number, `heat` (0 to 1, from the landing chain), drives the aurora, crowd, floodlights, snow sheen, and music together. A bail drops all of it.
+
+- **World:** carved snow with the rider's tracks, forest, mountains, light towers, a crowd, and a big screen. Everything is built in code; there are no models or image files.
+- **Rider:** jointed and posed by the physics, with springs and a scarf. Its mesh is built in a worker.
+- **Camera:** sits closer at the top of an air and always has the landing wall in frame on the way down.
+- **Results:** the best trick replays in slow motion beside the score and can be saved as a video (MP4 where the browser can write it, otherwise WebM).
+- **Ghost:** the best run rides along on the next one.
+
+Motion uses `cubic-bezier(0.16, 1, 0.3, 1)` at 160, 420, and 900 ms (`src/styles/global.css`).
 
 ## Leaderboard
 
 Local-first: `localStorage` holds the personal best, today's best, and recent runs; the HUD shows a live progress bar toward the personal best and the game-over screen shows the delta ("403 short of your best").
 
-Global: the game-over screen shows a **global top 10** backed by `POST/GET /api/score` on the router Worker (Workers KV, one small JSON list). The panel only appears when the endpoint answers, so `.pages.dev` direct access and local dev just hide it. If the score makes the cut, a 3-character initials form appears; initials are remembered. Anti-forgery is proportionate (validation, per-IP rate limit, a plausibility ceiling derived from the game's own scoring math) — see [[Cloudflare Worker]] → `/api/score`.
+Global: the game-over screen shows a **global top 10** backed by `POST/GET /api/score` on the router Worker (Workers KV, one small JSON list). If the score makes the cut, a 3-character initials form appears; initials are remembered. Where the endpoint is out of reach the panel says so and the game carries on.
+
+Anti-forgery is proportionate (validation, per-IP rate limit, a plausibility ceiling derived from the game's own scoring math) — see [[Cloudflare Worker]] → `/api/score`. `serverAccepts()` in `ui/leaderboard.ts` mirrors the Worker's rule so nobody is asked for initials the server will refuse; change the two together.
+
+**Known limit:** the Worker's ceiling is stricter than the game. Honest runs that score over 5,000,000 or land more than once every 3 seconds are not offered a place.
 
 ## Fallbacks and Accessibility
 
-- **No WebGL / context lost:** a card with links to the other versions — never a blank canvas.
-- **Keyboard-complete**; the game is opt-in behind the start button (nothing auto-plays), and `prefers-reduced-motion` additionally disables screen shake, FOV pump, snowfall, and popup animation.
-- Typing in the leaderboard initials field is guarded from the game's key handlers (R/Space won't restart or pump).
-- Real `<title>`/meta description, and a persistent corner link back to the portfolio.
+- **WebGPU, then WebGL2.** With neither, a card with links to the other versions — never a blank canvas.
+- **No JavaScript:** the title, the reason the game can't run, and the links out are on screen.
+- **Storage blocked:** the game plays, and bests last as long as the page does. Saved data is checked field by field, so one bad value never costs a player their best.
+- **Reduced motion:** no camera shake, field-of-view push, or snowfall; the title holds still, and results show a still of the best trick instead of the replay.
+- **Input:** keyboard-complete, opt-in behind the start button. Losing focus or hiding the tab lets go of every control and pauses. Typing initials never reaches the game.
+- **Screen readers:** the canvas is labelled, and tricks and the final score are announced.
 
 ## Performance
 
-Budgets from the plan, all met: **~1 KB gz** shell script (the game chunk is dynamically imported behind DROP IN), **~137 KB gz** game chunk (tree-shaken three + game, budget was 250 KB), ~25 draw calls, fixed object count (a halfpipe needs no streaming or pooling — that's why it beat the endless-descent concept on cost). `antialias: false`, DPR capped (2 desktop / 1.5 coarse), rAF paused on `document.hidden`.
+Measured December 22, 2026. `npm run test:bundle` enforces the two size limits.
+
+| | Measured | Limit |
+|---|---|---|
+| JavaScript before the game loads (gzip) | 2.1 KB | 3 KB |
+| Game chunks (gzip) | 324 KB | 420 KB |
+
+On the development Mac at high quality, real play held 60 fps: 721 frames in 12 seconds, 2 of them late. The game starts at a quality level for the machine and then follows measured frame time, giving up resolution before detail (`render/quality.ts`).
+
+On the live site the 3D title usually replaced the drawn placeholder 1.3 to 1.5 seconds after navigation. Two first-time loads took longer (one over 3.5 seconds, one 5.0); the cause is not yet known.
+
+## Testing
+
+306 unit tests (Vitest) cover the frozen physics, replays, trick names, storage, audio, and the leaderboard contract. 27 browser tests (Playwright, real Chrome) cover whole runs, touch, gamepad, both renderers, the leaderboard, no JavaScript, reduced motion, and leaks across restarts.
+
+**Not tested as of December 22, 2026:** real phones, Safari, Firefox, a physical gamepad, or a screen reader. The tests don't run in CI yet.
 
 ## Local Development
 
 ```bash
 cd ../wt/d-game   # worktree dir name predates the rename; branch is version/d-3d-game
-npm install       # Node ≥ 22
+npm install       # Node ≥ 22.22 (Astro 7.4)
 npm run dev       # localhost:4321
-npm run check     # astro check — the type gate
+npm run check && npm test && npm run build && npm run test:bundle
+PORT=4447 npm run test:e2e   # any free port; the default 4324 clashes with a running preview
 ```
 
-For the [[Version Switcher]]/proxy flow, the dev proxy maps `d-3d-game` to port 4324 (`npm run preview -- --port 4324`). See [[Development]].
+Cloudflare builds with the Node version in `.nvmrc` (22.23.2). The first deploy of this release failed because it still said 22.12.0, so raise it when a dependency needs newer Node.
 
-Feel-tuning lives in `src/scripts/game/tuning.ts` — the plan's P3 phase ("tuning is where the game is actually made") is deliberately still open; the current numbers are a first playable pass.
+For the [[Version Switcher]]/proxy flow, the dev proxy maps `d-3d-game` to port 4324 (`npm run preview -- --port 4324`). See [[Development]].
