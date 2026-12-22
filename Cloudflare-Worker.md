@@ -159,7 +159,7 @@ The [[Counter Game]]'s global top-10, kept deliberately **separate** from `/api/
 ### Guardrails
 
 - **Validation:** same initials and score rules as `/api/score`.
-- **Plausibility ceiling** (→ `422`): a single counter tops out at `100 × 1.5 perfect × 4× chain = 600`, so a run cannot beat `600 × counters`. The run stats must also be internally consistent — `5s ≤ dur ≤ 300s`, at most 4 counters/sec, `maxChain ≤ counters`, and `hits ≤ dur × 2`.
+- **Plausibility ceiling** (→ `422`): a single counter tops out at `100 × 1.5 perfect × 4× chain = 600`, so a run cannot beat `600 × counters`. Since combinations shipped (December 22, 2026) the game sends counters and follow-ups added together as `counters`. The run stats must also be internally consistent — `5s ≤ dur ≤ 300s`, at most 4 counters/sec, `maxChain ≤ counters`, and `hits ≤ dur × 2`.
 - **Rate limit / no KV:** identical behavior to `/api/score`.
 
 > The `dur ≤ 300s` ceiling is load-bearing on the game side: the client's drain ramp is tuned so every bout, even a flawless one, ends well inside it. If that tuning changes, this bound has to be rechecked or good runs will silently `422`. See [[Counter Game]] → Difficulty.
