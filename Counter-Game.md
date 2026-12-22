@@ -4,9 +4,9 @@
 
 Where the halfpipe is three.js, this one is **Canvas 2D printed through a small raw WebGL2 shader, with DOM overlays** — no three.js, no bitmap assets, no models, no audio samples. It is the companion piece the `d-3d-` prefix was reserving room for. The temporary build spec has been retired; this page is the durable implementation record and unfinished follow-ups live in `plans/plan.html` on `main`.
 
-> **Documentation verification — December 22, 2026:** describes commit `0021c44` on `version/e-2d-game`: the rebuild (`375f86e`) plus combinations. A bout played without follow-ups still scores exactly as it did before them.
+> **Verified December 22, 2026.** Commit `bd5746d` on `version/e-2d-game` updates the layout and navigation after the rebuild (`375f86e`) and combinations (`0021c44`). Combat and scoring are unchanged.
 >
-> **Deployment status: live.** `0021c44` went out on December 22, 2026 (Pages deployment `d6af1fa7`). `seanmh.com/?v=e-2d-game` returns `200` with `X-Portfolio-Version: e-2d-game` and sets the sticky `pv` cookie, the deployed game script is identical to a local build of that commit, and the routing smoke test passed 14 of 14.
+> **Deployment status — live.** [Counter](https://seanmh.com/?v=e-2d-game) returned HTTP 200 with `X-Portfolio-Version: e-2d-game` and referenced both CSS assets from the production build of `bd5746d`.
 > - The **`seanmh-2d-game`** Pages project is git-connected to `version/e-2d-game` and serving [seanmh-2d-game.pages.dev](https://seanmh-2d-game.pages.dev); auto-deploys on push.
 > - `GET /api/score/boxing` answers `{"top":[]}` from the deployed Worker, isolated from the halfpipe's `/api/score`.
 >
@@ -86,7 +86,7 @@ All game code is under `src/scripts/game/`.
 | `audio/` | Synthesised band, crowd, punches and mix, directed by the fight |
 | `hud.ts`, `leaderboard.ts`, `poster.ts`, `storage.ts`, `wood-type.ts` | Readouts and coaching, `/api/score/boxing` client, souvenir, localStorage bests, poster lettering |
 | `src/components/*.astro`, `src/layouts/GameLayout.astro` | DOM screens and the fullscreen layout; no dial, no nav/footer |
-| `test/`, `e2e/` | 108 unit tests (`npm test`) and 36 Playwright tests (`npm run test:e2e`) |
+| `test/`, `e2e/` | 108 unit tests (`npm test`) and 37 Playwright tests (`npm run test:e2e`) |
 
 Because `combat.ts` is pure and DOM-free, the whole scoring and pacing model is unit-testable and can be driven headlessly — which is how the difficulty above was measured. In dev builds `window.__counter` can stage any moment: `state()`, `set()`, `mode()`, `freeze()`, `step()`, `event()`.
 
@@ -97,6 +97,14 @@ A living screen-printed fight poster in three spot inks on black stock: `#17130f
 The canvas is painted as ink *densities*, one color channel per plate. A raw WebGL2 shader (`render/print.ts`) then prints the plates every frame: halftone dots, slight misregistration, paper grain. Without WebGL2 the same drawing shows in flat color. Type is League Gothic and JetBrains Mono, self-hosted.
 
 There are no large rotating patterns and no strobing: an early version had a rotating sunburst behind the title, **removed for being dizzying**. A unit test keeps the ringside flashes under three per second. `prefers-reduced-motion` stills the title and drops camera pushes, shake and the walk-on. If the setting changes mid-visit, the arena follows only after a reload.
+
+## Layout and navigation
+
+The title keeps the Halfpipe and Nexus links above the large lettering while the game loads. Without JavaScript the instructions and links remain available, and a short explanation replaces the start button.
+
+The title grid reserves space for the instructions above Touch Gloves. The textured lettering has extra space around the glyphs, including the comma in the final score. Long opponent introductions can wrap on narrow phones. The results card scrolls on small screens.
+
+Chrome checks covered widths from 320 to 1920 pixels, including 1280 × 720 and 1366 × 768 where the instructions used to overlap the start button. The browser suite checks link targets during startup and layout at multiple widths. The three proposed gameplay enhancements are tracked under Version E in `plans/plan.html` on `main`.
 
 ## Mobile
 
@@ -125,7 +133,7 @@ npm install       # Node 22.23.2 (.nvmrc); Astro 7.4.1 will not build on 22.12
 npm run dev       # localhost:4321
 npm test          # 108 unit tests
 npm run check     # astro check — the type gate
-npm run test:e2e  # builds, then 36 tests in the installed Chrome (port 4410)
+npm run test:e2e  # builds, then 37 tests in the installed Chrome (port 4410)
 ```
 
 For the [[Version Switcher]]/proxy flow the dev proxy maps `e-2d-game` to port 4326 (`npm run preview -- --port 4326`). See [[Development]].
