@@ -2,22 +2,21 @@
 
 `version/e-2d-game` is the sixth standalone version and the second that isn't a portfolio: **COUNTER**, a 2D boxing score-attack game. Read the opponent's telegraph, slip or duck, then fire back inside the opening the dodge buys you. Clean counters build a chain multiplier *and* the opponent's heat, so the game speeds up exactly as fast as you get good at it. The only portfolio content on the page is a corner link back to [[Nexus]] and the [[Halfpipe Game]].
 
-Where the halfpipe is three.js, this one is deliberately **plain Canvas 2D with DOM overlays** — no three.js, no bitmap assets, no models. It is the companion piece the `d-3d-` prefix was reserving room for. The temporary build spec has been retired; this page is the durable implementation record and unfinished follow-ups live in `plans/plan.html` on `main`.
+Where the halfpipe is three.js, this one is **Canvas 2D printed through a small raw WebGL2 shader, with DOM overlays** — no three.js, no bitmap assets, no models, no audio samples. It is the companion piece the `d-3d-` prefix was reserving room for. The temporary build spec has been retired; this page is the durable implementation record and unfinished follow-ups live in `plans/plan.html` on `main`.
 
-> **Documentation verification — August 27, 2026:** compared with the clean `version/e-2d-game` branch tip (`adc527f`) and the main Worker routes/tests. The game design, implementation, tuning, deployment posture, and known gaps from the retired build spec are represented here.
+> **Documentation verification — December 22, 2026:** rewritten for the rebuild in commit `375f86e` on `version/e-2d-game`. The rules, scoring and leaderboard payload are unchanged from the August version; the picture, sound, input, screens and tests are new.
 >
-> **Deployment status: live.** Verified end-to-end on production: `seanmh.com/?v=e-2d-game` returns `200` with `X-Portfolio-Version: e-2d-game`, the sticky `pv` cookie carries the version on a subsequent cookieless-URL visit, document responses come back `private, no-store`, and `e-2d-game` is never served by default (cookieless hits go to `a-scroll`).
+> **Deployment status: live.** `375f86e` went out on December 22, 2026 (Pages deployment `21431dad`). `seanmh.com/?v=e-2d-game` returns `200` with `X-Portfolio-Version: e-2d-game` and sets the sticky `pv` cookie, the deployed `_astro` file names match a local build of that commit, and the routing smoke test passed 14 of 14.
 > - The **`seanmh-2d-game`** Pages project is git-connected to `version/e-2d-game` and serving [seanmh-2d-game.pages.dev](https://seanmh-2d-game.pages.dev); auto-deploys on push.
 > - `GET /api/score/boxing` answers `{"top":[]}` from the deployed Worker, isolated from the halfpipe's `/api/score`.
-> - The deployed `_astro` bundles are byte-identical to a local build of the branch tip, and the shipped game chunk carries the warmup tuning, the safe-area probe, and the cached halftone.
 >
 > **Routing decision:** same posture as [[Nexus]] and the [[Halfpipe Game]]. `e-2d-game` is in `ROUTABLE` but **not** in `VERSIONS`, so it can never be the `DEFAULT_VERSION` handed to a visitor who did not ask for it. See [[Cloudflare Worker]].
 
 ## The Game
 
-**Loop:** title → drop in → read punches until the pressure meter empties → score, personal best, delta, counters/hits/best-chain → `R` (or tap anywhere) to restart. No menu between the final bell and the next bout.
+**Loop:** title → touch gloves → read punches until the pressure meter empties → score, personal best, delta, tallies → `R` (or tap an empty part of the card) to go again. No menu between the final bell and the next bout. The first bout of a visit holds for 2 seconds before the bell so the player can look around; a rematch holds for 0.5. No bout time passes in either.
 
-**Controls:** `←`/`A` slip left, `→`/`D` slip right, `↓`/`S` duck, `Space`/`J` counter, `R` restart, `M` sound. On touch, four persistent ringside buttons in the same order.
+**Controls:** `←`/`A` slip left, `→`/`D` slip right, `↓`/`S` duck, `Space`/`J` counter, `Esc`/`P` pause, `R` restart, `M` sound. On touch, four persistent ringside buttons, or swipe to defend and tap the picture to counter. Gamepad: d-pad or stick, bottom face button, start to pause. Losing window focus or hiding the tab pauses the bout.
 
 **The exchange:** the opponent telegraphs one of three punches — left straight (slip right), right straight (slip left), or hook (duck). Defending correctly inside the defense window opens a short counter window; pressing counter inside that window scores. Defending without countering avoids damage but scores nothing, which is the rule that stops turtling.
 
@@ -32,6 +31,10 @@ counter = 100 × timing (1.5× perfect, else 1×) × chain     (chain +0.2 per c
 Chain resets on a hit, a wrong guess, or a counter whiff.
 
 **Escalation** is a single `heat` value: every clean counter raises it, every hit lowers it. Heat shortens telegraphs, narrows both windows, and starts scheduling two- and three-punch flurries. Taking a hit drops heat and buys a longer recovery beat, so the game self-corrects instead of spiralling.
+
+**The card:** ten counters put an opponent down. The bout clock stops for a 2.6-second knockdown and the next name steps in: Off-By-One, Kid Latency, Merge Conflict, Null Pointer, Big Legacy, Friday Deploy, then round again. Opponents differ in look and movement only; balance comes from `heat` alone, so scores stay comparable.
+
+**After the bell:** a souvenir fight poster (PNG, 1200 × 1600) with the opponent, score and tallies can be saved or shared.
 
 ## Difficulty and the Opening Warmup
 
@@ -51,36 +54,38 @@ A second tuning pass fixed the opposite problem: the late-bout drain ramp used t
 
 ## Files
 
+All game code is under `src/scripts/game/`.
+
 | File | Role |
 |---|---|
-| `src/pages/index.astro` | Shell: canvas + HUD + screens |
-| `src/layouts/GameLayout.astro` | Fullscreen dark layout; no dial, no nav/footer |
-| `src/components/GameCanvas.astro` | Canvas, fallback card, and the bootstrap that lazy-loads the game chunk behind the start button |
-| `src/components/StartScreen.astro`, `Hud.astro`, `GameOver.astro` | DOM screens/HUD |
-| `src/scripts/game/combat.ts` | **Pure** state machine: phases, defense/counter resolution, scoring, heat, warmup. No DOM. |
-| `src/scripts/game/tuning.ts` | **Every feel-critical number in one file** |
-| `src/scripts/game/scene.ts` | Canvas 2D renderer: ring, fighters, cue badge, particles, responsive layout |
-| `src/scripts/game/main.ts` | Fixed-step loop, event dispatch, restart, visibility pause |
-| `src/scripts/game/input.ts`, `hud.ts`, `storage.ts`, `rng.ts`, `audio.ts` | Keyboard+touch, DOM binding, localStorage bests, seeded PRNG, Web Audio |
-| `src/scripts/game/leaderboard.ts` | `/api/score/boxing` client + game-over panel |
-| `test/combat.test.mjs`, `test/storage.test.mjs` | 14 tests over the pure modules (`npm test`) |
+| `combat.ts` | **Pure** state machine: phases, defense/counter resolution, scoring, heat, warmup, knockdowns. No DOM. |
+| `tuning.ts` | **Every balance number in one file** |
+| `roster.ts`, `rng.ts` | The six opponents; seeded PRNG |
+| `loop.ts` | Fixed 120 Hz steps, plus hit-stop and slow motion that never touch bout time |
+| `main.ts` | Modes (`title`, `bout`, `paused`, `over` on `body[data-mode]`) and wiring |
+| `input.ts` | Keyboard, touch buttons, swipes, gamepad |
+| `bot.ts` | Plays the title screen and the balance tests |
+| `render/` | `scene.ts` sets the order; `fighters.ts` and `rig.ts` pose and draw the boxers; `arena.ts` and `crowd.ts` draw the house; `cue.ts` the signs; `print.ts` is the press; `inks.ts` the three inks |
+| `audio/` | Synthesised band, crowd, punches and mix, directed by the fight |
+| `hud.ts`, `leaderboard.ts`, `poster.ts`, `storage.ts`, `wood-type.ts` | Readouts and coaching, `/api/score/boxing` client, souvenir, localStorage bests, poster lettering |
+| `src/components/*.astro`, `src/layouts/GameLayout.astro` | DOM screens and the fullscreen layout; no dial, no nav/footer |
+| `test/`, `e2e/` | 93 unit tests (`npm test`) and 33 Playwright tests (`npm run test:e2e`) |
 
-Because `combat.ts` is pure and DOM-free, the whole scoring and pacing model is unit-testable and can be driven headlessly — which is how the difficulty above was measured. In dev builds `window.__counter` exposes `state()` and `dropIn()`.
+Because `combat.ts` is pure and DOM-free, the whole scoring and pacing model is unit-testable and can be driven headlessly — which is how the difficulty above was measured. In dev builds `window.__counter` can stage any moment: `state()`, `set()`, `mode()`, `freeze()`, `step()`, `event()`.
 
 ## Look
 
-Screen-printed fight poster: `#17130f` ink-black, `#f2e8d5` canvas cream, and a red accent `#d33e2d` that replaces the site's indigo on this branch. Ink-black silhouettes, halftone dot texture, animated ropes, impact particles.
+A living screen-printed fight poster in three spot inks on black stock: `#17130f` stock, `#d33e2d` red, `#f2e8d5` cream, `#ffd166` gold. Gold means the opening and perfect timing, nothing else.
 
-The title screen originally sat under a full-viewport rotating sunburst, which was **removed for being dizzying** — a large rotating radial pattern is a vestibular trigger. It's now static ring lights plus a masked halftone, where the only motion is a slow opacity breath (brightness with no direction for the eye to track). `prefers-reduced-motion` drops even that, along with screen shake and particles.
+The canvas is painted as ink *densities*, one color channel per plate. A raw WebGL2 shader (`render/print.ts`) then prints the plates every frame: halftone dots, slight misregistration, paper grain. Without WebGL2 the same drawing shows in flat color. Type is League Gothic and JetBrains Mono, self-hosted.
+
+There are no large rotating patterns and no strobing: an early version had a rotating sunburst behind the title, **removed for being dizzying**. A unit test keeps the ringside flashes under three per second. `prefers-reduced-motion` stills the title and drops camera pushes, shake and the walk-on. If the setting changes mid-visit, the arena follows only after a reload.
 
 ## Mobile
 
-The game is built for portrait and landscape phones, with several specifics worth knowing:
-
-- **Safe areas matter here.** `GameLayout` sets `viewport-fit=cover`, so every HUD corner, the control row, and both overlay screens position against `env(safe-area-inset-*)`. Without that the score and pressure bar render *underneath* the Dynamic Island.
-- **The canvas reserves the control band.** Where touch controls are on screen, `computeLayout()` in `scene.ts` fits the world into the band between the HUD and the buttons rather than centring it in the viewport — otherwise the button row lands exactly on the fighters' legs in landscape. Desktop framing takes a separate, unchanged code path.
-- `HUD_TOP_BLOCK` in `scene.ts` mirrors the HUD's height as a constant. **If `Hud.astro`'s top block changes size, that number must change with it.**
-- The halftone backdrop is stamped into an offscreen canvas once per resize. Drawn per-frame it cost ~790 arc fills per frame (~47,000/sec).
+- **Safe areas matter here.** `GameLayout` sets `viewport-fit=cover`, so the HUD, controls and screens position against `env(safe-area-inset-*)`.
+- **CSS places the picture.** `#stage` is an empty box that CSS sizes for each mode and screen; `render/layout.ts` fits the ring into it. There is no HUD height to keep in step in code any more.
+- On phones, making the top ten puts the initials form directly under the score, above the restart button, and the button does not move when the board answers.
 
 ## Leaderboard
 
@@ -90,16 +95,20 @@ Global: a top 10 backed by **`/api/score/boxing`** — a separate endpoint, a se
 
 ## Performance
 
-**~1 KB gz** shell script (the game is dynamically imported behind the start button) and **~7.7 KB gz** for the game chunk itself — two orders of magnitude under the halfpipe's ~137 KB, because there is no 3D library. No runtime dependencies beyond Astro and Tailwind. DPR capped at 2, rAF paused on `document.hidden`, fixed 120 Hz simulation step decoupled from render.
+Measured in December 2026, during the rebuild:
+
+- **~44 KB gz** of script to start a bout, up from ~7.7 KB before the rebuild, plus a 1.7 KB poster chunk loaded on demand. An end-to-end test fails above 45 KB. No game or audio libraries, and no third-party requests.
+- Chrome on an M1 at 1440 × 900 @2x: 2.1 ms median per frame, 60 fps. WebKit and Firefox take about 9 ms and hold 60 fps by drawing a smaller plate.
 
 ## Local Development
 
 ```bash
 cd ../wt/e-game
-npm install       # Node ≥ 22.12
+npm install       # Node 22.23.2 (.nvmrc); Astro 7.4.1 will not build on 22.12
 npm run dev       # localhost:4321
-npm test          # 14 tests over the pure combat/storage modules
+npm test          # 93 unit tests
 npm run check     # astro check — the type gate
+npm run test:e2e  # builds, then 33 tests in the installed Chrome (port 4410)
 ```
 
 For the [[Version Switcher]]/proxy flow the dev proxy maps `e-2d-game` to port 4326 (`npm run preview -- --port 4326`). See [[Development]].
@@ -108,6 +117,8 @@ Feel-tuning lives entirely in `src/scripts/game/tuning.ts`; the warmup and drain
 
 ## Known Gaps
 
-- **No real-device playtest yet.** Everything above was verified through unit tests, headless simulation of the combat model, and computed layout mockups — not by playing it on hardware. Rendering, touch feel, audio, and frame rate on a real phone are unverified. The `.pages.dev` URL bypasses the Worker and is the easiest way to test.
+- **No real-device playtest yet.** Browser tests cover Chrome at phone, tablet and desktop sizes, with simulated touch and gamepad input. Real phones, the Safari app, a physical gamepad, vibration and the phone share sheet are unverified.
+- **Nobody has judged the sound by ear.** Loudness, peaks and latency were measured only.
+- **Four moderate `npm audit` advisories.** Clearing them needs a newer Astro, which needs Node 22.23.4.
 - **No dial by design.** The branch remains inside the shared content contract and enforced by `check-shared.mjs`, but `GameLayout` does not render the portfolio dial. The games were removed from the shared dial in the current branch tips; Nexus is the intended discovery hub. `transitions.css` is still imported, so its game transition rules ship but remain inert on this standalone layout.
 - **Discovery can still be reviewed.** Counter is linked from Nexus and reciprocally from Halfpipe. If another in-product entry is desired, decide it as a navigation/product change without putting a game back into the résumé-version rotation.

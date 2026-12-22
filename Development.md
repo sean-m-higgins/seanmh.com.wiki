@@ -8,14 +8,15 @@ Every version branch is a static Astro site; the stack below is checked against 
 - **Integrations:** `@astrojs/sitemap` on every branch
 - **Styling:** Tailwind CSS 4.x (via the Vite plugin) everywhere except `version/f-blueprint` and `version/g-travel`, which use plain CSS custom properties
 - **3D:** three.js on `b-card`, `d-3d-game`, `nexus`, `g-travel` and `h-gaudi`
-- **Node:** 22.12 or newer. Each branch's `.nvmrc` pins it for Cloudflare Pages (22.12.0; 22.23.2 on `h-gaudi` and `i-films`), and `~/SoftLot/MyWebsite/.tool-versions` pins 22.23.2 for every local worktree.
+- **Node:** 22.12 or newer. Each branch's `.nvmrc` pins it for Cloudflare Pages (22.12.0; 22.23.2 on `e-2d-game`, `h-gaudi` and `i-films`), and `~/SoftLot/MyWebsite/.tool-versions` pins 22.23.2 for every local worktree.
 
 Each version keeps its own type:
 
 | Version | Fonts |
 |---|---|
 | `a-scroll` | Inter, JetBrains Mono, Caveat (Google Fonts) |
-| `b-card`, `c-terminal`, `d-3d-game`, `e-2d-game`, `nexus` | Inter, JetBrains Mono (Google Fonts) |
+| `b-card`, `c-terminal`, `d-3d-game`, `nexus` | Inter, JetBrains Mono (Google Fonts) |
+| `e-2d-game` | League Gothic, JetBrains Mono (self-hosted) |
 | `f-blueprint` | System stacks only: Inter if installed, system UI and monospace |
 | `g-travel` | System stacks: Iowan Old Style / Baskerville display, system sans and monospace |
 | `h-gaudi` | Cormorant Garamond and Manrope (self-hosted via Fontsource) |

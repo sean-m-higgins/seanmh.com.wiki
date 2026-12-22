@@ -35,7 +35,7 @@ Visitor → seanmh.com (Cloudflare DNS)
 - [[Terminal Window Controls]] — Functional close / minimize / maximize buttons on `version/c-terminal`
 - [[Nexus]] — 3D portal entry world (three.js) on `version/nexus`; each other version is a portal, reachable only by explicit `?v=`
 - [[Halfpipe Game]] — arcade snowboard halfpipe game (three.js) on `version/d-3d-game`; global KV leaderboard via `/api/score`; manual-only like Nexus
-- [[Counter Game]] — 2D boxing score-attack game (Canvas 2D, no three.js) on `version/e-2d-game`; separate KV leaderboard via `/api/score/boxing`; manual-only like Nexus
+- [[Counter Game]] — 2D boxing score-attack game (Canvas 2D and a small WebGL2 print shader, no three.js) on `version/e-2d-game`; separate KV leaderboard via `/api/score/boxing`; manual-only like Nexus
 - [[Blueprint]] — accessible living architecture map on `version/f-blueprint`; public at `/systems/` and linked from Nexus
 - [[Travel]] — interactive globe and travel journals on `version/g-travel`; public at `/travel/` and linked from Nexus
 - [[Films]] — *from life*, five short films made in code from Sean's own photos and videos on `version/i-films`; public at `/films/` and linked from Nexus, Casa Higgins and Scroll
