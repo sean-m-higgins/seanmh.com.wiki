@@ -4,9 +4,8 @@
 
 Where the halfpipe is three.js, this one is **Canvas 2D printed through a small raw WebGL2 shader, with DOM overlays** — no three.js, no bitmap assets, no models, no audio samples. It is the companion piece the `d-3d-` prefix was reserving room for. The temporary build spec has been retired; this page is the durable implementation record and unfinished follow-ups live in `plans/plan.html` on `main`.
 
-> **Verified December 22, 2026.** Commit `bd5746d` on `version/e-2d-game` updates the layout and navigation after the rebuild (`375f86e`) and combinations (`0021c44`). Combat and scoring are unchanged.
->
-> **Deployment status — live.** [Counter](https://seanmh.com/?v=e-2d-game) returned HTTP 200 with `X-Portfolio-Version: e-2d-game` and referenced both CSS assets from the production build of `bd5746d`.
+> **December 23, 2026** • [Play Counter](https://seanmh.com/?v=e-2d-game). Commit `5007a23` adds opponent habits, instant replay, the training gym and timed combinations. Astro checks, the production build, 120 unit tests and 40 Chrome tests passed.
+
 > - The **`seanmh-2d-game`** Pages project is git-connected to `version/e-2d-game` and serving [seanmh-2d-game.pages.dev](https://seanmh-2d-game.pages.dev); auto-deploys on push.
 > - `GET /api/score/boxing` answers `{"top":[]}` from the deployed Worker, isolated from the halfpipe's `/api/score`.
 >
@@ -20,7 +19,22 @@ Where the halfpipe is three.js, this one is **Canvas 2D printed through a small 
 
 **The exchange:** the opponent telegraphs one of three punches — left straight (slip right), right straight (slip left), or hook (duck). Defending correctly inside the defense window opens a short counter window; pressing counter inside that window scores. A landed counter leaves the opponent open to a combination (below). Defending without countering avoids damage but scores nothing, which is the rule that stops turtling.
 
-**Combinations:** while the opponent is open, the same four controls throw punches instead: `←` hook, `→` overhand, `↓` body shot, `Space` straight. Up to four follow a counter. Early presses queue and nothing is punished; a punch on the beat (0.18 to 0.29 s after the last) lands crisp. The fourth punch, or the last of a named combination, is a finisher. No named combination may be the start of another.
+### Punch timing
+
+After a dodge, the counter window starts at 390 ms and narrows to 190 ms at full heat after warmup. A perfect counter lands with 45–105 ms left.
+
+Once the counter lands, the same four controls each throw a fixed punch. Touch buttons change labels during the opening.
+
+| Punch | Keys | Travel time |
+|---|---|---|
+| Jab | Space or J | 125 ms |
+| Body shot | ↓ or S | 175 ms |
+| Overhand | → or D | 225 ms |
+| Left hook | ← or A | 250 ms |
+
+Start the combination within 420 ms, or 160 ms during a flurry. All follow-ups must land within 1.05 seconds of the counter. Inputs queue while gloves are moving. Travel times add up, so Ship It spends 825 ms on punches and leaves 225 ms for the first input and any gaps. Presses spaced 125–190 ms apart earn the crisp bonus.
+
+A wrong punch ends the opening. Only a complete named sequence earns a finisher. No sequence may be a prefix of another.
 
 | Named combination | After a counter |
 |---|---|
@@ -39,18 +53,22 @@ The pause card lists them and marks the ones this player has landed.
 
 ```
 counter = 100 × timing (1.5× perfect, else 1×) × chain     (chain +0.2 per counter, capped 4×)
-follow-up = 50, finisher 100, named finisher 200; × 1.5 if crisp × chain
+follow-up = (50 ordinary or 200 finisher) × timing (1.5× crisp, else 1×) × chain
 ```
 
-Follow-ups are multiplied by the chain but build neither chain nor heat. In simulated bouts a club-level player who throws combinations 60% of the time scores about 2.5 times as much as one who never does, and lasts about 40% longer (74 s against 53 s).
+Follow-ups use the current multiplier without increasing chain or heat.
 
 Chain resets on a hit, a wrong guess, or a counter whiff.
 
 **Escalation** is a single `heat` value: every clean counter raises it, every hit lowers it. Heat shortens telegraphs, narrows both windows, and starts scheduling two- and three-punch flurries. Taking a hit drops heat and buys a longer recovery beat, so the game self-corrects instead of spiralling.
 
-**The card:** ten notches put an opponent down: one for a counter, one for a finisher, two for a named finisher. The bout clock stops for a 2.6-second knockdown and the next name steps in: Off-By-One, Kid Latency, Merge Conflict, Null Pointer, Big Legacy, Friday Deploy, then round again. Opponents differ in look and movement only; balance comes from `heat` alone, so scores stay comparable.
+### Opponents, practice and replay
 
-**After the bell:** a souvenir fight poster (PNG, 1200 × 1600) with the opponent, score and tallies can be saved or shared.
+Ten notches put an opponent down. Each counter earns one and a named finisher adds two. After a 2.6-second knockdown the roster advances through Off-By-One, Kid Latency, Merge Conflict, Null Pointer, Big Legacy and Friday Deploy, then repeats. Each boxer favors certain attacks. A preferred follow-up occurs 75% of the time when available. Pause for a scouting tip. Timing and scoring rules are shared across the roster.
+
+Choose **Training gym** to repeat a defense and counter or drill one of the six combinations. Each combo drill begins with a duck and counter. The gym shows punch costs and the next inputs, distinguishes wrong order from late timing, and counts completed reps. Pause to switch drills. Practice has unlimited pressure and leaves personal records, unlocks, ranked seeds and leaderboard submissions untouched.
+
+After the bell, **Replay** shows one exchange at half speed. It selects the last knockdown, then falls back to the highest-scoring combo, best counter or last hit or exchange. Escape or Stop Replay returns to the scorecard. Rematch remains available throughout. The clip stays in memory until the next bout. Players can also save or share a 1200 × 1600 PNG fight poster.
 
 ## Difficulty and the Opening Warmup
 
@@ -62,7 +80,7 @@ Every bout now opens with a **30-second warmup**, decaying on an eased (`x²`) c
 - the counter opening is widened
 - heat accumulates at a fraction of its normal rate
 
-Measured against a reaction-time player model, sub-15-second washouts fell from **68% → 18%** for an average player and **27% → 2%** for a quick one, while expert runs stayed at ~83s.
+In the original warmup tests against a reaction-time player model, sub-15-second washouts fell from **68% → 18%** for an average player and **27% → 2%** for a quick one, while expert runs stayed at ~83s.
 
 The warmup is a pure function of elapsed bout time, so **every player gets the identical ramp** and global scores stay directly comparable. There is deliberately no difficulty setting.
 
@@ -75,7 +93,8 @@ All game code is under `src/scripts/game/`.
 | File | Role |
 |---|---|
 | `combat.ts` | **Pure** state machine: phases, defense/counter resolution, scoring, heat, warmup, knockdowns. No DOM. |
-| `combos.ts` | The six named combinations |
+| `combos.ts` | Punch mapping and six named combinations |
+| `gym.ts`, `replay.ts` | Practice drills, feedback and in-memory highlights |
 | `tuning.ts` | **Every balance number in one file** |
 | `roster.ts`, `rng.ts` | The six opponents; seeded PRNG |
 | `loop.ts` | Fixed 120 Hz steps, plus hit-stop and slow motion that never touch bout time |
@@ -86,7 +105,7 @@ All game code is under `src/scripts/game/`.
 | `audio/` | Synthesised band, crowd, punches and mix, directed by the fight |
 | `hud.ts`, `leaderboard.ts`, `poster.ts`, `storage.ts`, `wood-type.ts` | Readouts and coaching, `/api/score/boxing` client, souvenir, localStorage bests, poster lettering |
 | `src/components/*.astro`, `src/layouts/GameLayout.astro` | DOM screens and the fullscreen layout; no dial, no nav/footer |
-| `test/`, `e2e/` | 108 unit tests (`npm test`) and 37 Playwright tests (`npm run test:e2e`) |
+| `test/`, `e2e/` | 120 unit tests (`npm test`) and 40 Playwright tests (`npm run test:e2e`) |
 
 Because `combat.ts` is pure and DOM-free, the whole scoring and pacing model is unit-testable and can be driven headlessly — which is how the difficulty above was measured. In dev builds `window.__counter` can stage any moment: `state()`, `set()`, `mode()`, `freeze()`, `step()`, `event()`.
 
@@ -104,7 +123,7 @@ The title keeps the Halfpipe and Nexus links above the large lettering while the
 
 The title grid reserves space for the instructions above Touch Gloves. The textured lettering has extra space around the glyphs, including the comma in the final score. Long opponent introductions can wrap on narrow phones. The results card scrolls on small screens.
 
-Chrome checks covered widths from 320 to 1920 pixels, including 1280 × 720 and 1366 × 768 where the instructions used to overlap the start button. The browser suite checks link targets during startup and layout at multiple widths. The three proposed gameplay enhancements are tracked under Version E in `plans/plan.html` on `main`.
+Chrome checks covered widths from 320 to 1920 pixels, including 1280 × 720 and 1366 × 768 where the instructions used to overlap the start button. The browser suite checks link targets during startup and layout at multiple widths.
 
 ## Mobile
 
@@ -122,7 +141,7 @@ Global: a top 10 backed by **`/api/score/boxing`** — a separate endpoint, a se
 
 Measured in December 2026, during the rebuild:
 
-- **~47 KB gz** of script to start a bout, up from ~7.7 KB before the rebuild, plus a 1.7 KB poster chunk loaded on demand. An end-to-end test fails above 48 KB. No game or audio libraries, and no third-party requests.
+- **47.9 KB gz** of script to start a bout, up from ~7.7 KB before the rebuild, plus a 1.7 KB poster chunk loaded on demand. An end-to-end test fails above 48 KB. No game or audio libraries, and no third-party requests.
 - Chrome on an M1 at 1440 × 900 @2x: 2.1 ms median per frame, 60 fps. WebKit and Firefox take about 9 ms and hold 60 fps by drawing a smaller plate.
 
 ## Local Development
@@ -131,9 +150,9 @@ Measured in December 2026, during the rebuild:
 cd ../wt/e-game
 npm install       # Node 22.23.2 (.nvmrc); Astro 7.4.1 will not build on 22.12
 npm run dev       # localhost:4321
-npm test          # 108 unit tests
+npm test          # 120 unit tests
 npm run check     # astro check — the type gate
-npm run test:e2e  # builds, then 37 tests in the installed Chrome (port 4410)
+npm run test:e2e  # builds, then 40 tests in the installed Chrome (port 4410)
 ```
 
 For the [[Version Switcher]]/proxy flow the dev proxy maps `e-2d-game` to port 4326 (`npm run preview -- --port 4326`). See [[Development]].
