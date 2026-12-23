@@ -14,7 +14,20 @@ The `d-3d-` prefix is deliberate: it left room for a 2D game version, which now 
 
 ## The Game
 
-**Loop:** title → one line of instruction → drop in → ride until the clock runs out → score, personal best, delta → `R` (or tap) to restart instantly. No menu between a death and the next run.
+[The December 23, 2026 update](https://github.com/sean-m-higgins/seanmh.com/commit/7d2558a) adds ghost challenges, full-run replay and practice. Ranked physics, scoring, the clock and existing saved recordings are unchanged.
+
+**Drop in** starts a timed run. Press `R` to restart in the current mode. The pause menu lets you switch modes, which starts a fresh run.
+
+**Practice** gives you unlimited attempts. After each landing, the HUD shows your rotation error, whether you released your grab in time, and one tip for the next wall. Practice skips recording, personal bests, saved ghosts, run history, lesson progress and leaderboard requests. Pause and choose **Start a timed run** to compete again.
+
+### After a timed run
+
+- **Challenge a friend** shares a ghost through the system share sheet, clipboard or a selectable link. The URL fragment contains a version, input changes, step count and score. No initials or server storage are needed. Runs up to ten minutes can be shared.
+- Open a challenge to see the target. The game replays the inputs to verify the score and duration. An incompatible or incomplete link still lets you play. The invited ghost rides in place of your own until you leave the challenge. Opening a link never overwrites your saved ghost. Your own timed run can still earn a new personal best.
+- **View run** opens the full replay, even for a zero score. Scrub the timeline, play or pause, and select Chase, Side, Lip or Long lens. With reduced motion, press Play to begin. Use **Results** or Escape to return.
+- In browsers that support recording, move the playhead to each boundary and choose **Set start** and **Set end**. Select **Save clip** to record that range at normal speed from the selected camera. Keep the tab visible until recording finishes. The separate **Save clip** button on the results screen still records the best trick in slow motion.
+
+### Riding and scoring
 
 **Controls:** `←`/`→` (or `A`/`D`) steer on the snow and spin in the air. `Space` pumps through the transitions and grabs in the air — same key, different context — and you must **release it before landing** to land clean. On touch: drag to steer/spin, hold the on-screen Pump button. On a gamepad: stick or d-pad to steer/spin, `A` or the right trigger to pump/grab. `P` or `Esc` (Start on a gamepad) pauses, `M` mutes.
 
@@ -48,9 +61,10 @@ All under `src/scripts/game/` unless noted.
 | `sim/` | The game itself: pure, deterministic, no DOM. Pipe math, surface and air physics, scoring, clock, trick names, recordings, and the autopilot. `tuning.ts` holds every feel-critical number |
 | `render/` | Draws it. `stage.ts` owns the renderer and frame order; each piece of the world is a part (`part.ts`) that reads the same frame and events. `world/` is sky, snow, venue, and effects; `rider/` is the rider; `quality.ts` picks and adjusts the quality level |
 | `audio/` | Music, crowd, and board sounds, all synthesised |
-| `ui/` | The DOM: HUD, results, input, hints, storage, leaderboard, video clip |
+| `ui/` | The DOM: HUD, results, input, practice tips, storage, leaderboard, ghost links, replay controls and video capture |
+| `playback.ts` | Drives the best-trick loop, full-run viewer, seeking and clip boundaries in simulation steps |
 | `main.ts` | Joins them: loop, screens, ghost, replay |
-| `src/components/` | `StartScreen`, `Hud`, `PauseScreen`, `GameOver`, `Wordmark`, `Backdrop`, and `GameCanvas` (canvas, fallback card, lazy load) |
+| `src/components/` | `StartScreen`, `Hud`, `PauseScreen`, `GameOver`, `Challenge`, `Cinema`, `Wordmark`, `Backdrop`, and `GameCanvas` (canvas, fallback card, lazy load) |
 | `src/layouts/GameLayout.astro` | Fullscreen dark layout, no nav or footer |
 
 `/#lab` freezes the game and exposes `window.__lab` to put it in an exact state, for the browser tests and screenshots. `/#lab&webgl&quality=low` also forces the WebGL2 path and a quality level.
@@ -102,12 +116,12 @@ Anti-forgery is proportionate (validation, per-IP rate limit, a plausibility cei
 
 As of [`e5843b6`](https://github.com/sean-m-higgins/seanmh.com/commit/e5843b6), paused runs and reduced-motion results draw once and redraw on resize. Audio updates continue. Recording a clip temporarily animates the replay, and an interrupted recording returns to the still under reduced motion. The lab keeps explicit frame-by-frame rendering for tests.
 
-Measured December 22, 2026. `npm run test:bundle` enforces the two size limits.
+Bundle sizes measured December 23, 2026. `npm run test:bundle` enforces the two size limits.
 
 | | Measured | Limit |
 |---|---|---|
-| JavaScript before the game loads (gzip) | 2.1 KB | 3 KB |
-| Game chunks (gzip) | 325 KB | 420 KB |
+| JavaScript before the game loads (gzip) | 2.2 KB | 3 KB |
+| Game chunks (gzip) | 328 KB | 420 KB |
 
 On the development Mac at high quality, real play held 60 fps: 721 frames in 12 seconds, 2 of them late. The game starts at a quality level for the machine and then follows measured frame time, giving up resolution before detail (`render/quality.ts`).
 
@@ -115,9 +129,9 @@ On the live site the 3D title usually replaced the drawn placeholder 1.3 to 1.5 
 
 ## Testing
 
-306 unit tests (Vitest) cover the frozen physics, replays, trick names, storage, audio, and the leaderboard contract. 29 browser tests (Playwright, real Chrome) cover whole runs, scrolling between runs, touch, gamepad, unavailable audio and gamepad access, both renderers, the leaderboard, no JavaScript, reduced motion, and leaks across restarts.
+The December 23 build passed 323 Vitest tests and 37 Playwright tests in Chrome. Coverage includes deterministic runs, challenge validation, replay seeking and camera framing, clip export, practice isolation, WebGPU and WebGL2, input, storage, audio fallbacks, reduced motion, no JavaScript and restart cleanup. The browser suite simulates the leaderboard Worker.
 
-**Not tested as of December 22, 2026:** real phones, Safari, Firefox, a physical gamepad, or a screen reader. The tests don't run in CI yet.
+Additional Chrome checks covered 375×812, 768×1024 and 1440×900 layouts and playback of a two-second 1280×720 export. Real phones, Safari, Firefox, a physical gamepad and a screen reader still need testing. The tests do not run in CI yet.
 
 ## Local Development
 
